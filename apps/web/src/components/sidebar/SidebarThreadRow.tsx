@@ -52,6 +52,7 @@ import {
   SquarePenIcon,
   TerminalIcon,
   Undo2Icon,
+  UnplugIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -129,6 +130,10 @@ import { InlineButton } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  SidebarThreadHostPressureIcon,
+  SidebarThreadHostPressureLine,
+} from "./SidebarThreadHostPressure";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
@@ -331,6 +336,7 @@ function SidebarThreadTooltip({
             <MiddleTruncate value={formatWorktreePathForDisplay(worktreePath)} className="flex" />
           </div>
         ) : null}
+        <SidebarThreadHostPressureLine environmentId={thread.environmentId} threadId={thread.id} />
         {branchMismatch ? (
           <div className="flex min-w-0 items-start gap-2 text-warning">
             <CircleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
@@ -781,7 +787,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
   });
   // BlueCode: one AgentStateIndicator glyph per state, shared with the main-area tabs.
   const agentState = agentStateOf(status, { isUnread, isWoke });
-  const topStatus =
+  const runStatus =
     status === "preparing" || status === "working"
       ? {
           label:
@@ -843,6 +849,19 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                           className: "text-(--agent-unread)",
                         }
                       : null;
+  const topStatus =
+    status === "connecting" || status === "reconnecting" || status === "offline"
+      ? {
+          label:
+            status === "connecting"
+              ? gt("Connecting")
+              : status === "reconnecting"
+                ? gt("Reconnecting")
+                : gt("Offline"),
+          icon: "connection" as const,
+          className: "text-muted-foreground",
+        }
+      : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
@@ -1272,6 +1291,10 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       </SharedTooltipTrigger>
     ) : null;
 
+  const hostPressureIcon = (
+    <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />
+  );
+
   const diff = latestRunDiff(thread);
   // Only the trailing icons would remain, so the row moves them to the title line instead.
   const metaLineEmpty =
@@ -1407,6 +1430,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
             {title}
             {multiline ? titleLineIcons : null}
             {pinIndicator}
+            {hostPressureIcon}
             {multiline ? null : terminalStatusIcon}
             {multiline ? null : issueBadge}
             {isRegeneratingTitle ? (
@@ -1467,7 +1491,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                       )}
                     >
                       {/* BlueCode: the glyph alone; the row's name carries the label. */}
-                      <AgentStateIndicator state={agentState} />
+                      {topStatus.icon === "connection" ? (
+                        <UnplugIcon aria-hidden className="size-3 shrink-0" />
+                      ) : (
+                        <AgentStateIndicator state={agentState} />
+                      )}
                     </span>
                   ) : (
                     <span className="text-xs">
@@ -1604,6 +1632,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                 label for the wider row controls. */}
             {pinIndicator}
             {pinButton}
+            {hostPressureIcon}
             {title}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
@@ -1661,7 +1690,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                           topStatus.className,
                         )}
                       >
-                        <AgentStateIndicator state={agentState} className="[--agent-size:1rem]" />
+                        {topStatus.icon === "connection" ? (
+                          <UnplugIcon aria-hidden className="size-4 shrink-0" />
+                        ) : (
+                          <AgentStateIndicator state={agentState} className="[--agent-size:1rem]" />
+                        )}
                         {/* BlueCode: the glyph alone; the row's name carries the label. */}
                         {status === "preparing" || status === "working" ? (
                           <span aria-hidden>

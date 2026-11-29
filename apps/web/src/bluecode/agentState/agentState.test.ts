@@ -11,6 +11,7 @@ describe("agentStateOf", () => {
     ["ready", true, true, "woke"],
     ["ready", true, false, "unread"],
     ["ready", false, false, "idle"],
+    ["offline", true, false, "idle"],
   ] as const)("%s, unread %s, woke %s → %s", (status, isUnread, isWoke, expected) => {
     expect(agentStateOf(status, { isUnread, isWoke })).toBe(expected);
   });

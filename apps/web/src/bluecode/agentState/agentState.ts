@@ -34,6 +34,11 @@ export function agentStateOf(
       return "starting";
     case "ready":
       return flags.isWoke ? "woke" : flags.isUnread ? "unread" : "idle";
+    // Not something the agent is doing; the sidebar row draws its own connection icon.
+    case "connecting":
+    case "reconnecting":
+    case "offline":
+      return "idle";
     default:
       return status;
   }
