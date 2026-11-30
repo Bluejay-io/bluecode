@@ -76,8 +76,18 @@ function downloadThemeFile(filename: string, contents: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-function ThemeVariantTooltip({ label, children }: { label: string; children: ReactElement }) {
-  return <SharedTooltipTrigger render={children} label={label} />;
+function ThemeVariantTooltip({
+  label,
+  children,
+  holdPositionOnExit = false,
+}: {
+  label: string;
+  children: ReactElement;
+  holdPositionOnExit?: boolean;
+}) {
+  return (
+    <SharedTooltipTrigger render={children} label={label} holdPositionOnExit={holdPositionOnExit} />
+  );
 }
 
 function ThemeLibraryCard({
@@ -251,6 +261,7 @@ function ThemeLibraryCard({
                             return (
                               <ThemeVariantTooltip
                                 key={option.label}
+                                holdPositionOnExit
                                 label={
                                   mode === "light"
                                     ? gt("Use {label} for light mode", { label: option.label })
@@ -782,7 +793,7 @@ export function ThemeLibrary({
             openThemeEditor({
               editingThemeId: null,
               seedThemeId: null,
-              seedName: `${standardTheme.label} copy`,
+              seedName: gt("{label} copy", { label: standardTheme.label }),
               initialAppearance,
             })
           }
@@ -802,7 +813,7 @@ export function ThemeLibrary({
               openThemeEditor({
                 editingThemeId: null,
                 seedThemeId: maintainerTheme.id,
-                seedName: `${maintainerTheme.label} copy`,
+                seedName: gt("{label} copy", { label: maintainerTheme.label }),
                 initialAppearance,
               })
             }
@@ -826,7 +837,7 @@ export function ThemeLibrary({
               openThemeEditor({
                 editingThemeId: null,
                 seedThemeId: environmentTheme.id,
-                seedName: `${environmentTheme.label} copy`,
+                seedName: gt("{label} copy", { label: environmentTheme.label }),
                 initialAppearance,
               })
             }
@@ -850,7 +861,7 @@ export function ThemeLibrary({
             openThemeEditor({
               editingThemeId: null,
               seedThemeId: customTheme.id,
-              seedName: `${customTheme.label} copy`,
+              seedName: gt("{label} copy", { label: customTheme.label }),
               initialAppearance,
             })
           }
