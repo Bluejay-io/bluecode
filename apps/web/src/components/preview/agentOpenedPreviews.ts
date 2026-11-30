@@ -13,13 +13,22 @@ import type {
 import { AsyncResult } from "effect/reactivity";
 
 import { mayShowAgentBrowser } from "../../bluecode/agentTakeoverPanel";
-import { usePreviewMiniPlayerStore } from "../../previewMiniPlayerStore";
+import {
+  browserMiniPlayerSource,
+  type PreviewMiniPlayerSource,
+  previewMiniPlayerSourceKey,
+  usePreviewMiniPlayerStore,
+} from "../../previewMiniPlayerStore";
 import {
   previewStateAtom,
   previewThreadRefsAtom,
   type ThreadPreviewState,
 } from "../../previewStateStore";
-import { useRightPanelStore } from "../../rightPanelStore";
+import {
+  type RightPanelSurface,
+  selectActiveRightPanelSurface,
+  useRightPanelStore,
+} from "../../rightPanelStore";
 import { RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY } from "../../rightPanelLayout";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { deviceEnvironment } from "../../state/device";
@@ -198,6 +207,31 @@ export function applyDeviceSnapshot(
       );
     if (existing) continue;
     useRightPanelStore.getState().openDevice(threadRef, target, true);
+  }
+}
+
+/** The floating source a panel tab would become: its browser or device, if it has one. */
+// BlueCode: not exported; nothing floats on close, so only docking reads it.
+function panelSurfaceMiniPlayerSource(
+  surface: RightPanelSurface | null,
+): PreviewMiniPlayerSource | null {
+  if (surface?.kind === "preview" && surface.resourceId) {
+    return browserMiniPlayerSource(surface.resourceId);
+  }
+  if (surface?.kind === "device" && surface.target) return { kind: "device", ...surface.target };
+  return null;
+}
+
+/** Ends the float of a browser or device once the open panel shows it again. */
+export function dockFloatingPreviewInPanel(threadRef: ScopedThreadRef): void {
+  const miniPlayer = usePreviewMiniPlayerStore.getState();
+  const floating = miniPlayer.byThreadKey[scopedThreadKey(threadRef)]?.source;
+  if (!floating) return;
+  const docked = panelSurfaceMiniPlayerSource(
+    selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, threadRef),
+  );
+  if (docked && previewMiniPlayerSourceKey(docked) === previewMiniPlayerSourceKey(floating)) {
+    miniPlayer.close(threadRef);
   }
 }
 
