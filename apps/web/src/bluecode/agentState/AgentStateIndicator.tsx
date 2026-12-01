@@ -1,7 +1,6 @@
 import { useMessages } from "gt-react";
+import { CircleDashedIcon, CircleDotDashedIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
-import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 
 import { AGENT_STATE_LABELS, type AgentState } from "./agentState";
 import "./agent-state.css";
@@ -33,9 +32,9 @@ const BADGE_GLYPHS: Partial<Record<AgentState, ReactNode>> = {
 };
 
 /**
- * One glyph for what an agent is doing. Busy states are a core inside a ring that turns while
- * working; states that need the user, and an unread finished turn, are a filled disc with an
- * icon cut out of it. The ring animates only while the glyph is on screen.
+ * One still glyph for what an agent is doing. Busy states are a dashed ring; states that need the
+ * user, and an unread finished turn, are a filled disc with an icon cut out of it. Nothing moves:
+ * a busy glyph stays up for a whole run, and a smooth spin redraws the window every frame.
  */
 export function AgentStateIndicator(props: {
   readonly state: AgentState;
@@ -46,9 +45,9 @@ export function AgentStateIndicator(props: {
   const m = useMessages();
   if (props.state === "idle") return null;
   const glyph = BADGE_GLYPHS[props.state];
+  const BusyIcon = props.state === "waiting" ? CircleDotDashedIcon : CircleDashedIcon;
   return (
     <span
-      ref={glyph === undefined ? observeVisibleAnimation : undefined}
       data-agent-state={props.state}
       {...(props.labelled
         ? { role: "img", "aria-label": m(AGENT_STATE_LABELS[props.state]) }
@@ -56,13 +55,7 @@ export function AgentStateIndicator(props: {
       className={props.className}
     >
       {glyph === undefined ? (
-        <>
-          <svg viewBox="0 0 12 12" data-agent-ring>
-            <circle cx="6" cy="6" r="5.25" data-track />
-            <circle cx="6" cy="6" r="5.25" pathLength="100" data-arc />
-          </svg>
-          <i />
-        </>
+        <BusyIcon aria-hidden />
       ) : (
         <svg viewBox="0 0 12 12" data-agent-badge>
           {props.state === "unread" ? null : <circle cx="6" cy="6" r="5.6" data-halo />}

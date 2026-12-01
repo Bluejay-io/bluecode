@@ -1,7 +1,6 @@
-/* AgentStateIndicator. Busy states (starting, working, waiting) are a core inside a ring; the arc
-   turns while working, moving transform only, paused off screen by observeVisibleAnimation.
-   States that need the user, and an unread finished turn, hold still: a filled disc in the
-   state's colour with an icon cut out of it. */
+/* AgentStateIndicator. Busy states (starting, working, waiting) are a dashed ring. States that need
+   the user, and an unread finished turn, are a filled disc in the state's colour with an icon cut
+   out of it. Nothing here animates: a glyph can stay up for a whole run. */
 
 /* Unread is a message dot: a fixed blue, since some themes make --primary near black. */
 :root {
@@ -21,16 +20,16 @@
   height: var(--agent-size, 0.75rem);
   color: var(--agent-tone, currentColor);
 
-  & > i {
-    display: block;
-    width: 42%;
-    height: 42%;
-    border-radius: 999px;
-    background: currentColor;
+  & > svg {
+    width: 100%;
+    height: 100%;
   }
 }
 
-/* Starting and working take the surrounding text colour: motion, not colour, says busy. */
+[data-agent-state="starting"],
+[data-agent-state="working"] {
+  --agent-tone: var(--info-foreground);
+}
 [data-agent-state="waiting"] {
   --agent-tone: var(--muted-foreground);
 }
@@ -55,69 +54,10 @@
   --agent-tone: var(--agent-unread);
 }
 
-:is([data-agent-ring], [data-agent-badge]) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-[data-agent-ring] {
-  transform-origin: center;
-
-  & circle {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-  }
-  & [data-track] {
-    stroke-opacity: 0.2;
-  }
-  & [data-arc] {
-    stroke-linecap: round;
-    stroke-dasharray: 28 72;
-    stroke-opacity: 0;
-  }
-}
-
-[data-agent-state="working"] [data-agent-ring] {
-  animation: agent-spin 0.9s linear infinite;
-  animation-play-state: var(--visible-animation-state, paused);
-  will-change: var(--visible-animation-will-change, auto);
-
-  & [data-arc] {
-    stroke-opacity: 1;
-  }
-}
-
-[data-agent-state="starting"] {
-  & [data-agent-ring] {
-    animation: agent-spin 3s linear infinite;
-    animation-play-state: var(--visible-animation-state, paused);
-    will-change: var(--visible-animation-will-change, auto);
-  }
-  & [data-track] {
-    stroke-dasharray: 1.6 2.4;
-    stroke-opacity: 0.7;
-  }
-  & > i {
-    opacity: 0.45;
-  }
-}
-
-[data-agent-state="waiting"] {
-  & [data-arc] {
-    stroke-opacity: 1;
-    stroke-dasharray: 50 50;
-  }
-  & > i {
-    opacity: 0.45;
-  }
-}
-
 /* The icon is cut out in the page colour, so it holds contrast on light and dark discs. */
 [data-agent-badge] {
+  overflow: visible;
+
   & [data-halo] {
     fill: none;
     stroke: currentColor;
@@ -137,11 +77,5 @@
   & [data-dot] {
     fill: var(--background);
     stroke: none;
-  }
-}
-
-@keyframes agent-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
