@@ -134,7 +134,7 @@ function StateMatrix() {
           <tr className="text-left text-muted-foreground">
             <th className="px-3 py-2 font-medium">State</th>
             <th className="px-3 py-2 font-medium">Before</th>
-            <th className="px-3 py-2 font-medium">Orbit</th>
+            <th className="px-3 py-2 font-medium">Now</th>
           </tr>
         </thead>
         <tbody>
@@ -258,9 +258,10 @@ function Gallery() {
         <header className="flex flex-col gap-2">
           <h1 className="text-lg font-semibold">Agent states</h1>
           <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-            <li>Moving means the agent is busy. Nothing that needs you moves.</li>
+            <li>A dashed ring means the agent is busy. Nothing moves.</li>
             <li>
-              Colour means it's your move: amber approve, indigo answer, pink guest, red broke.
+              A filled disc means it's your move: amber approve, indigo answer, pink guest, red
+              broke.
             </li>
             <li>A blue dot means a finished turn you haven't read.</li>
           </ul>

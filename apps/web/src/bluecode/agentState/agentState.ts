@@ -9,8 +9,8 @@ import type { SidebarThreadSummary } from "~/types";
 
 /**
  * Everything a thread's agent can be doing, as one value every surface draws the same way:
- * busy states move, states that need the user hold still in colour, and a finished turn the
- * user has not opened is a message dot.
+ * busy states are a dashed ring, states that need the user are a filled disc, and a finished turn
+ * the user has not opened is a message dot.
  */
 export type AgentState =
   | "idle"
