@@ -36,6 +36,7 @@ function toolGroupSummaryIconName(
       return "device";
     case "search":
       return "globe";
+    case "file-search":
     case "code-search":
       return "search";
     case "other":
