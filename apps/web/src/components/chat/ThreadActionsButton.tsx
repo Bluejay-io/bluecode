@@ -85,7 +85,7 @@ export function ThreadActionsButton(props: {
                   <Toggle
                     className="shrink-0 [-webkit-app-region:no-drag]"
                     pressed={false}
-                    aria-label={gt("Thread actions for {title}", { title: props.title })}
+                    aria-label={gt`Thread actions for ${{ title: props.title }}`}
                     variant="ghost"
                     size="sm"
                   />
@@ -131,7 +131,7 @@ function ThreadRenameDialog(props: {
   const submit = () => {
     const title = draft.title.trim();
     if (title.length === 0) {
-      toastManager.add({ type: "warning", title: gt("Thread title cannot be empty") });
+      toastManager.add({ type: "warning", title: gt`Thread title cannot be empty` });
       return;
     }
     props.onOpenChange(false);
@@ -143,8 +143,8 @@ function ThreadRenameDialog(props: {
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: gt("Failed to rename thread"),
-          description: error instanceof Error ? error.message : gt("An error occurred."),
+          title: gt`Failed to rename thread`,
+          description: error instanceof Error ? error.message : gt`An error occurred.`,
         });
       }
     });
@@ -160,7 +160,7 @@ function ThreadRenameDialog(props: {
         <DialogPanel>
           <Input
             autoFocus
-            aria-label={gt("Thread title")}
+            aria-label={gt`Thread title`}
             value={draft.title}
             onChange={(event) => setDraft({ open: true, title: event.currentTarget.value })}
             onFocus={(event) => event.currentTarget.select()}

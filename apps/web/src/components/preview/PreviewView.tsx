@@ -314,7 +314,7 @@ export function PreviewView({
       if (isBrowserSettingsReadError(error)) {
         toastManager.add({
           type: "error",
-          title: gt("Unable to open browser"),
+          title: gt`Unable to open browser`,
           description: error.message,
         });
       }
@@ -347,10 +347,10 @@ export function PreviewView({
     } catch (error) {
       toastManager.add({
         type: "error",
-        title: gt("Could not open this address"),
+        title: gt`Could not open this address`,
         description: isPreviewUrlNormalizationError(error)
-          ? gt("Enter an http or https URL.")
-          : (thrownErrorMessage(error, m) ?? gt("An error occurred.")),
+          ? gt`Enter an http or https URL.`
+          : (thrownErrorMessage(error, m) ?? gt`An error occurred.`),
       });
     }
   };
@@ -367,10 +367,10 @@ export function PreviewView({
     } catch (error) {
       toastManager.add({
         type: "error",
-        title: gt("Could not open this address"),
+        title: gt`Could not open this address`,
         description: isPreviewUrlNormalizationError(error)
-          ? gt("Enter an http or https URL.")
-          : (thrownErrorMessage(error, m) ?? gt("An error occurred.")),
+          ? gt`Enter an http or https URL.`
+          : (thrownErrorMessage(error, m) ?? gt`An error occurred.`),
       });
     }
   };
@@ -395,8 +395,8 @@ export function PreviewView({
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Unable to change the browser tab"),
-        description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+        title: gt`Unable to change the browser tab`,
+        description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
       });
       return;
     }
@@ -427,7 +427,7 @@ export function PreviewView({
     !isUnreachable;
   const handleFind = () => {
     if (!canFindInPage) {
-      toastManager.add({ type: "info", title: gt("Find on page isn't available for this page") });
+      toastManager.add({ type: "info", title: gt`Find on page isn't available for this page` });
       return;
     }
     setFind((previous) => ({ tabId: runtimeTabId, requestId: (previous?.requestId ?? 0) + 1 }));
@@ -502,9 +502,9 @@ export function PreviewView({
   const moveLabel =
     moveTarget === "server"
       ? environmentLabel === null
-        ? gt("Open in the environment's browser")
-        : gt("Open in {environment}''s browser", { environment: environmentLabel })
-      : gt("Open on this computer");
+        ? gt`Open in the environment's browser`
+        : gt`Open in ${{ environment: environmentLabel }}'s browser`
+      : gt`Open on this computer`;
   const hostRuntimeAvailable =
     isElectron &&
     serverBrowser &&
@@ -525,8 +525,8 @@ export function PreviewView({
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Unable to move the browser tab"),
-        description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+        title: gt`Unable to move the browser tab`,
+        description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
       });
       return null;
     }
@@ -602,8 +602,8 @@ export function PreviewView({
     void operation(runtimeTabId).catch((error) => {
       toastManager.add({
         type: "error",
-        title: gt("Unable to update popped-out preview"),
-        description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+        title: gt`Unable to update popped-out preview`,
+        description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
       });
     });
   };
@@ -614,7 +614,7 @@ export function PreviewView({
     captureThreadRef: ScopedThreadRef,
     artifact: SavedCaptureArtifact,
   ): Promise<string | null> => {
-    const wrongChat = gt("Open the chat this capture came from and try again.");
+    const wrongChat = gt`Open the chat this capture came from and try again.`;
     const name = artifact.path.split(/[\\/]/).pop() || "capture";
     const limit = composerRef?.current?.attachmentLimitFor(captureThreadRef, {
       name,
@@ -631,7 +631,7 @@ export function PreviewView({
     const staging = composerRef?.current?.attachFilesToThread(captureThreadRef, [file]);
     if (!staging) return wrongChat;
     // The composer reports why its intake declined the file; this only keeps the toast honest.
-    return (await staging) ? null : gt("The chat isn't ready to accept input right now.");
+    return (await staging) ? null : gt`The chat isn't ready to accept input right now.`;
   };
 
   const showSavedCaptureToast = (
@@ -640,7 +640,7 @@ export function PreviewView({
     kind: "screenshot" | "recording",
     artifact: SavedCaptureArtifact,
   ) => {
-    const savedTitle = kind === "screenshot" ? gt("Screenshot saved") : gt("Recording saved");
+    const savedTitle = kind === "screenshot" ? gt`Screenshot saved` : gt`Recording saved`;
     let attaching = false;
     let pathCopied = false;
     // Changed only by an outcome; the Copy path label resets without touching it.
@@ -656,7 +656,7 @@ export function PreviewView({
         title: status.title,
         description: status.description,
         actionProps: {
-          children: gt("Attach to chat"),
+          children: gt`Attach to chat`,
           disabled: attaching,
           onClick: attachToChat,
         },
@@ -666,7 +666,7 @@ export function PreviewView({
             {
               id: "copy-path",
               props: {
-                children: pathCopied ? gt("Copied!") : gt("Copy path"),
+                children: pathCopied ? gt`Copied!` : gt`Copy path`,
                 disabled: pathCopied,
                 onClick: copyPath,
               },
@@ -689,7 +689,7 @@ export function PreviewView({
       renderCaptureToast();
     };
     const failureDescription = (error: unknown) =>
-      thrownErrorMessage(error, m) ?? gt("An error occurred.");
+      thrownErrorMessage(error, m) ?? gt`An error occurred.`;
 
     function attachToChat() {
       if (attaching) return;
@@ -699,11 +699,11 @@ export function PreviewView({
         (failure) => {
           attaching = false;
           if (failure === null) setCaptureStatus("success");
-          else setCaptureStatus("error", gt("Unable to add to chat"), failure);
+          else setCaptureStatus("error", gt`Unable to add to chat`, failure);
         },
         (error) => {
           attaching = false;
-          setCaptureStatus("error", gt("Unable to add to chat"), failureDescription(error));
+          setCaptureStatus("error", gt`Unable to add to chat`, failureDescription(error));
         },
       );
     }
@@ -715,12 +715,12 @@ export function PreviewView({
           type: "error",
           title:
             kind === "screenshot"
-              ? gt("Unable to copy screenshot path")
-              : gt("Unable to copy recording path"),
+              ? gt`Unable to copy screenshot path`
+              : gt`Unable to copy recording path`,
           description,
         });
       if (!navigator.clipboard?.writeText) {
-        reportCopyFailure(gt("Clipboard API unavailable."));
+        reportCopyFailure(gt`Clipboard API unavailable.`);
         return;
       }
       void navigator.clipboard.writeText(artifact.path).then(
@@ -751,8 +751,8 @@ export function PreviewView({
         (error) => {
           toastManager.add({
             type: "error",
-            title: gt("Unable to stop recording"),
-            description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+            title: gt`Unable to stop recording`,
+            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
           });
         },
       );
@@ -760,11 +760,11 @@ export function PreviewView({
     }
     if (record) {
       void startBrowserRecording(runtimeTabId, threadRef, tabId).catch((error) => {
-        const description = thrownErrorMessage(error, m) ?? gt("An error occurred.");
+        const description = thrownErrorMessage(error, m) ?? gt`An error occurred.`;
         if (isBrowserRecordingStartCancelledError(error)) return;
         toastManager.add({
           type: "error",
-          title: gt("Unable to start recording"),
+          title: gt`Unable to start recording`,
           description,
         });
       });
@@ -775,8 +775,8 @@ export function PreviewView({
       (error) => {
         toastManager.add({
           type: "error",
-          title: gt("Unable to capture screenshot"),
-          description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+          title: gt`Unable to capture screenshot`,
+          description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
         });
       },
     );
@@ -854,8 +854,8 @@ export function PreviewView({
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: gt("Could not capture the picked element"),
-            description: gt("The annotation was kept without the screenshot."),
+            title: gt`Could not capture the picked element`,
+            description: gt`The annotation was kept without the screenshot.`,
           }),
         );
       }
@@ -1028,7 +1028,7 @@ export function PreviewView({
         pickDisabled={!tabId || isUnreachable}
         pickDisabledReason={
           isUnreachable
-            ? gt("Page didn't load. Pick is unavailable until the page renders")
+            ? gt`Page didn't load. Pick is unavailable until the page renders`
             : undefined
         }
         leadingActions={

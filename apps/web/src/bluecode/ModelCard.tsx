@@ -115,7 +115,7 @@ function buildChips(traits: TraitsSelection, provider: string, gt: ReturnType<ty
     const glyph = resolveEffortGlyph(effort.descriptor, traits.selectValue(effort.descriptor));
     chips.push(
       choice(effort.descriptor, {
-        name: gt("Reasoning effort"),
+        name: gt`Reasoning effort`,
         nameOnChip: false,
         icon: glyph ? <EffortGlyph count={glyph.count} filled={glyph.filled} size="xs" /> : null,
         disabled: locked,
@@ -131,7 +131,7 @@ function buildChips(traits: TraitsSelection, provider: string, gt: ReturnType<ty
     chips.push({
       kind: "toggle",
       id: speedSelect.id,
-      name: gt("Fast mode"),
+      name: gt`Fast mode`,
       icon: bolt,
       pressed: traits.selectValue(speedSelect) === tierSwitch.on.id,
       onPressedChange: (next) =>
@@ -203,7 +203,7 @@ function ChoiceItems(props: { chip: Extract<Chip, { kind: "choice" }>; traits: T
             </span>
             {option.isDefault ? (
               <span className="text-muted-foreground/70 text-xs">
-                {gt("Default", { $context: "marks the default option" })}
+                {gt({ context: "marks the default option" })`Default`}
               </span>
             ) : null}
           </span>
@@ -314,7 +314,7 @@ function MoreChips({
             ref={focusTarget}
             {...owner}
             type="button"
-            aria-label={gt("More options")}
+            aria-label={gt`More options`}
             className={CHIP}
           />
         }

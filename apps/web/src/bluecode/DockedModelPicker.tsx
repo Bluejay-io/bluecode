@@ -87,7 +87,7 @@ export function ModelPickerTabs(props: {
   const gt = useGT();
   if (props.sections.length < 2) return null;
   const tabs = [
-    { id: null, title: gt("All", { $context: "all providers" }), icon: null, iconOnly: false },
+    { id: null, title: gt({ context: "all providers" })`All`, icon: null, iconOnly: false },
     ...props.sections.map((section) => {
       const entry = props.entries.find((candidate) => candidate.instanceId === section.id);
       return {
@@ -128,7 +128,7 @@ export function ModelPickerTabs(props: {
   return (
     <div
       role="tablist"
-      aria-label={gt("Providers")}
+      aria-label={gt`Providers`}
       className="flex shrink-0 gap-0.5 overflow-x-auto px-2 pt-1.5 pb-0.5 [scrollbar-width:none]"
       onKeyDown={onKeyDown}
     >

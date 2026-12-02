@@ -1,6 +1,6 @@
 import type { DesktopT3CodeImportPhase } from "@t3tools/contracts";
 import { DownloadIcon } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useState, type RefObject } from "react";
 
 import {
@@ -82,19 +82,28 @@ export function T3CodeImportSection({
 
   const detail =
     offer.kind === "newer"
-      ? gt("This T3 Code is newer than BlueCode. Update BlueCode to import from it.")
+      ? gt`This T3 Code is newer than BlueCode. Update BlueCode to import from it.`
       : offer.kind === "blocked"
-        ? (offer.reason ?? gt("This T3 Code data cannot be imported."))
+        ? (offer.reason ?? gt`This T3 Code data cannot be imported.`)
         : state.status === "running"
           ? state.phase === null
-            ? gt("Stopping BlueCode's server…")
+            ? gt`Stopping BlueCode's server…`
             : m(PHASE_MESSAGES[state.phase])
           : state.status === "restarting"
-            ? gt("Restarting BlueCode…")
-            : gt(
-                "{projects, plural, one {{projects} project} other {{projects} projects}}, {threads, plural, one {{threads} thread} other {{threads} threads}}",
-                { projects: offer.projects, threads: offer.threads },
-              );
+            ? gt`Restarting BlueCode…`
+            : gt`${plural(
+                { projects: offer.projects },
+                {
+                  one: part`${{ projects: offer.projects }} project`,
+                  other: part`${{ projects: offer.projects }} projects`,
+                },
+              )}, ${plural(
+                { threads: offer.threads },
+                {
+                  one: part`${{ threads: offer.threads }} thread`,
+                  other: part`${{ threads: offer.threads }} threads`,
+                },
+              )}`;
 
   return (
     // Product names stay untranslated.
@@ -117,7 +126,7 @@ export function T3CodeImportSection({
         {offer.kind === "importable" && !destinationUsed ? (
           <div className="shrink-0">
             <Button size="xs" variant="outline" disabled={busy} onClick={start}>
-              {busy ? gt("Importing…") : state.status === "failed" ? gt("Retry") : gt("Import")}
+              {busy ? gt`Importing…` : state.status === "failed" ? gt`Retry` : gt`Import`}
             </Button>
           </div>
         ) : null}
@@ -141,10 +150,8 @@ export function T3CodeImportSection({
       {state.status === "failed" ? (
         <p role="alert" className="pt-1 pl-8 text-sm break-words text-destructive">
           {destinationUsed
-            ? gt(
-                "BlueCode already has projects or threads, so nothing was imported. To import over them, quit BlueCode and run `t3 import-t3-code --replace`.",
-              )
-            : (state.message ?? gt("The import did not finish."))}
+            ? gt`BlueCode already has projects or threads, so nothing was imported. To import over them, quit BlueCode and run \`t3 import-t3-code --replace\`.`
+            : (state.message ?? gt`The import did not finish.`)}
         </p>
       ) : null}
     </WelcomeSection>

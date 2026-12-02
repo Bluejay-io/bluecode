@@ -28,11 +28,11 @@ export function AgentTabChip(props: {
   const gt = useGT();
   const { session, driving } = props;
   const site =
-    (session.navStatus._tag === "Idle" ? null : siteName(session.navStatus.url)) ?? gt("Browser");
+    (session.navStatus._tag === "Idle" ? null : siteName(session.navStatus.url)) ?? gt`Browser`;
   // The accessible name carries the visible site; the tooltip adds the page's own title.
-  const label = gt("Open {title}, the tab the agent is using", { title: site });
+  const label = gt`Open ${{ title: site }}, the tab the agent is using`;
   const title = pageTitle(session);
-  const hint = title ? gt("Open {title}, the tab the agent is using", { title }) : label;
+  const hint = title ? gt`Open ${{ title }}, the tab the agent is using` : label;
   return (
     <Tooltip>
       <TooltipTrigger

@@ -217,3 +217,5 @@ it("opens permissions directly from the context strip and applies a supported mo
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
 });
+
+// BlueCode: upstream's nested Permissions menu tests are left out; the picker here has no such menu.

@@ -1,4 +1,4 @@
-import { T, useGT, useLocale, useMessages } from "gt-react";
+import { T, useGT, useLocale, useMessages, plural, part } from "gt-react";
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
@@ -196,7 +196,7 @@ function ModelPickerSetupRow(props: { entry: ProviderInstanceEntry; onOpen: () =
         {getProviderStatusMessage(props.entry.snapshot, messages)}
       </p>
       <InlineButton className="mt-1" onClick={props.onOpen}>
-        {gt("Open provider setup")}
+        {gt`Open provider setup`}
       </InlineButton>
     </div>
   );
@@ -607,7 +607,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     if (favoriteModels.length > 0) {
       out.push({
         id: "favorites",
-        title: gt("Favorites"),
+        title: gt`Favorites`,
         itemKeys: favoriteModels.map((model) => FAVORITE_COPY_PREFIX + keyOf(model)),
         setupEntry: null,
       });
@@ -856,7 +856,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     const name = flatModels.find(
       (item) => item.slug === selectedSlug && item.instanceId === model.instanceId,
     )?.name;
-    announce(gt("Model: {name}", { name: name ?? selectedSlug }), "model-picker");
+    announce(gt`Model: ${{ name: name ?? selectedSlug }}`, "model-picker");
   };
 
   return (
@@ -919,7 +919,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <ComboboxSearchInput
               ref={searchInputRef}
-              placeholder={gt("Search models...")}
+              placeholder={gt`Search models...`}
               value={searchQuery}
               onChange={(e) => {
                 if (!isSearching) setSearchHeight(pickerContentRef.current?.offsetHeight ?? 0);
@@ -1016,8 +1016,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     >
                       <span className="text-sm leading-snug text-muted-foreground group-hover:text-foreground group-data-highlighted:text-foreground">
                         {legacySection.isExpanded
-                          ? gt("Show less", { $context: "collapses the list of older models" })
-                          : gt("Show more", { $context: "expands the list of older models" })}
+                          ? gt({ context: "collapses the list of older models" })`Show less`
+                          : gt({ context: "expands the list of older models" })`Show more`}
                       </span>
                     </ComboboxItem>
                   );
@@ -1041,15 +1041,19 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                           </div>
                           {unavailable ? (
                             <Badge variant="outline" size="sm">
-                              {gt("Unavailable", { $context: "backend cannot be used right now" })}
+                              {gt({ context: "backend cannot be used right now" })`Unavailable`}
                             </Badge>
                           ) : null}
                         </div>
                         <div className="mt-1 text-xs font-normal leading-snug text-muted-foreground">
                           {subProviderSection.unavailableReason ??
-                            gt("{count, plural, one {{count} model} other {{count} models}}", {
-                              count: subProviderModelCounts.get(key) ?? 0,
-                            })}
+                            gt`${plural(
+                              { count: subProviderModelCounts.get(key) ?? 0 },
+                              {
+                                one: part`${{ count: subProviderModelCounts.get(key) ?? 0 }} model`,
+                                other: part`${{ count: subProviderModelCounts.get(key) ?? 0 }} models`,
+                              },
+                            )}`}
                         </div>
                       </div>
                       {unavailable ? null : (
@@ -1105,8 +1109,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               updateRequiredNotices={updateRequiredNotices}
               emptyLabel={
                 workspaceModelsScanning && !isSearching
-                  ? gt("Searching project models...")
-                  : gt("No models found")
+                  ? gt`Searching project models...`
+                  : gt`No models found`
               }
               onRequestClose={onRequestClose}
             />

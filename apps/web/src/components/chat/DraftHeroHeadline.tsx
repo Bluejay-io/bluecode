@@ -143,8 +143,8 @@ export function DraftHeroHeadline({
   const pickerItems: readonly PickerItem[] = useOrderWhileOpen(
     [
       ...menuEntries.map(({ group }) => ({ value: group.projectKey, label: group.displayName })),
-      ...(canStartWithoutProject ? [{ value: NO_PROJECT_VALUE, label: gt("No project") }] : []),
-      { value: ADD_PROJECT_VALUE, label: gt("Add project") },
+      ...(canStartWithoutProject ? [{ value: NO_PROJECT_VALUE, label: gt`No project` }] : []),
+      { value: ADD_PROJECT_VALUE, label: gt`Add project` },
     ],
     (item) => item.value,
     pickerOpen,
@@ -241,7 +241,7 @@ export function DraftHeroHeadline({
             <ComboboxTrigger
               render={<ComposerControl size="xs" />}
               data-draft-project-trigger=""
-              aria-label={gt("Project")}
+              aria-label={gt`Project`}
               className="pointer-events-auto min-w-0 max-w-full active:scale-100"
             />
           }
@@ -252,7 +252,7 @@ export function DraftHeroHeadline({
             <MessageSquareDashedIcon className="size-3.5 shrink-0" />
           )}
           <ComposerContextLabel>
-            {isScratchDraft ? gt("No project") : (activeProjectTitle ?? gt("Choose a project"))}
+            {isScratchDraft ? gt`No project` : (activeProjectTitle ?? gt`Choose a project`)}
           </ComposerContextLabel>
         </TooltipTrigger>
         {activeProjectTitle && !isScratchDraft ? (
@@ -265,8 +265,8 @@ export function DraftHeroHeadline({
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
         <ComboboxSearchInput
-          aria-label={gt("Search projects")}
-          placeholder={gt("Search projects...")}
+          aria-label={gt`Search projects`}
+          placeholder={gt`Search projects...`}
           value={pickerQuery}
           onChange={(event) => setPickerQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -334,7 +334,7 @@ export function DraftHeroHeadline({
   ) : (
     <ComposerControl size="xs" className="pointer-events-auto" onClick={openAddProject}>
       <FolderPlusIcon className="size-3.5 shrink-0" />
-      <ComposerContextLabel>{gt("Add project")}</ComposerContextLabel>
+      <ComposerContextLabel>{gt`Add project`}</ComposerContextLabel>
     </ComposerControl>
   );
 
