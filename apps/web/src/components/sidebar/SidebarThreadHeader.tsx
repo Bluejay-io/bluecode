@@ -28,21 +28,21 @@ export function SidebarHeaderActions({
 }: SidebarHeaderActionsProps) {
   const gt = useGT();
   const newThreadLabel = newThreadShortcutLabel
-    ? gt("New thread ({shortcut})", { shortcut: newThreadShortcutLabel })
-    : gt("New thread");
+    ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
+    : gt`New thread`;
 
   return (
     <>
       {/* BlueCode: search opens the command palette, as Capy's does. */}
       <SidebarTitlebarButton
-        label={gt("Search threads")}
+        label={gt`Search threads`}
         onBackdrop={onBackdrop}
         onClick={() => openCommandPalette()}
       >
         <SearchIcon />
       </SidebarTitlebarButton>
       <SidebarTitlebarButton
-        label={gt("New thread")}
+        label={gt`New thread`}
         onBackdrop={onBackdrop}
         tooltip={
           showNewThreadInProjectHint ? (
@@ -50,10 +50,8 @@ export function SidebarHeaderActions({
               <span>{newThreadLabel}</span>
               <span className="text-muted-foreground">
                 {newThreadInProjectShortcutLabel
-                  ? gt("New thread in current project: Shift+click ({shortcut})", {
-                      shortcut: newThreadInProjectShortcutLabel,
-                    })
-                  : gt("New thread in current project: Shift+click")}
+                  ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+                  : gt`New thread in current project: Shift+click`}
               </span>
             </span>
           ) : (
@@ -134,7 +132,7 @@ export function SidebarThreadHeader({
     >
       {brand ?? (
         <span className="truncate px-0.5 text-xs font-medium text-sidebar-muted-foreground">
-          {gt("Threads")}
+          {gt`Threads`}
         </span>
       )}
       {hasProjects ? (

@@ -252,8 +252,8 @@ const failed = (error: string, message: string): DesktopT3CodeImportRunResult =>
 const cliFailureMessage = (outcome: CliOutcome): string =>
   outcome.stderr.length > 0
     ? outcome.stderr
-    : m(msg("The import stopped without a result (exit code {code})."), {
-        code: String(outcome.exitCode),
-      });
+    : m(
+        msg`The import stopped without a result (exit code ${{ code: String(outcome.exitCode) }}).`,
+      );
 
 export const layer = Layer.effect(DesktopT3CodeImport, make);

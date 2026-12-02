@@ -128,8 +128,8 @@ export function describeComposerEffort(
       ? null
       : reasoning.type === "boolean"
         ? reasoning.currentValue === true
-          ? resolve(msg("{option} On", { option: reasoning.label }))
-          : resolve(msg("{option} Off", { option: reasoning.label }))
+          ? resolve(msg`${{ option: reasoning.label }} On`)
+          : resolve(msg`${{ option: reasoning.label }} Off`)
         : ultrathink
           ? "Ultrathink"
           : (getProviderOptionCurrentLabel(
@@ -220,15 +220,13 @@ function ColumnRow(props: {
       {props.selected ? (
         <>
           {props.isDefault ? (
-            <span className="sr-only">
-              {gt("Default", { $context: "marks the default option" })}
-            </span>
+            <span className="sr-only">{gt({ context: "marks the default option" })`Default`}</span>
           ) : null}
           <CheckIcon aria-hidden="true" className="size-3.5" />
         </>
       ) : props.isDefault ? (
         <span className="text-muted-foreground/70 text-xs">
-          {gt("Default", { $context: "marks the default option" })}
+          {gt({ context: "marks the default option" })`Default`}
         </span>
       ) : null}
     </>
@@ -341,9 +339,7 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
           <ColumnRow
             key={String(value)}
             label={
-              value
-                ? gt("On", { $context: "option state" })
-                : gt("Off", { $context: "option state" })
+              value ? gt({ context: "option state" })`On` : gt({ context: "option state" })`Off`
             }
             selected={(control.descriptor.currentValue === true) === value}
             tabStop={(control.descriptor.currentValue === true) === value}
@@ -635,7 +631,7 @@ function OptionMenuRow(props: {
                 </span>
                 {choice.isDefault ? (
                   <span className="text-muted-foreground/70 text-xs">
-                    {gt("Default", { $context: "marks the default option" })}
+                    {gt({ context: "marks the default option" })`Default`}
                   </span>
                 ) : null}
                 <MenuRadioItemIndicator />
@@ -661,9 +657,7 @@ function OptionSwitchRow(props: {
     <label className={cn(OPTION_ROW, "has-focus-visible:bg-foreground/[0.09]")}>
       <OptionRowText
         label={descriptor.label}
-        value={
-          checked ? gt("On", { $context: "option state" }) : gt("Off", { $context: "option state" })
-        }
+        value={checked ? gt({ context: "option state" })`On` : gt({ context: "option state" })`Off`}
       />
       <Switch
         size="sm"
@@ -708,8 +702,8 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
       {controls?.effort ? null : (
         <div className="flex min-h-5.5 shrink-0 items-center px-2 font-medium text-muted-foreground text-xs">
           {controls?.others.length
-            ? gt("Options", { $context: "heading for model options" })
-            : gt("Effort", { $context: "heading for reasoning effort levels" })}
+            ? gt({ context: "heading for model options" })`Options`
+            : gt({ context: "heading for reasoning effort levels" })`Effort`}
         </div>
       )}
       <div
@@ -815,12 +809,12 @@ function PermissionsControl(props: {
   return (
     <>
       <div className="flex min-h-5.5 items-center px-2 font-medium text-muted-foreground text-xs">
-        {gt("Permissions")}
+        {gt`Permissions`}
       </div>
       <div className="px-2 pt-0.5 pb-1.5">
         <div
           role="radiogroup"
-          aria-label={gt("Permissions")}
+          aria-label={gt`Permissions`}
           className="flex h-7 gap-0.5 rounded-md bg-foreground/5 p-0.5"
           onKeyDown={(event) => {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

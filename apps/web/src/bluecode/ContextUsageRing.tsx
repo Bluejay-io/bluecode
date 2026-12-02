@@ -26,9 +26,7 @@ export function ContextUsageRing({ usage }: { readonly usage: ContextWindowSnaps
   const threshold = usage.autoCompactThreshold ?? null;
   const usedTokens = formatContextWindowTokens(usage.usedTokens);
   const label =
-    used !== null
-      ? gt("Context: {used}% used", { used })
-      : gt("Context: {usedTokens} tokens used", { usedTokens });
+    used !== null ? gt`Context: ${{ used }}% used` : gt`Context: ${{ usedTokens }} tokens used`;
   return (
     <Popover>
       <PopoverTrigger
@@ -78,10 +76,7 @@ export function ContextUsageRing({ usage }: { readonly usage: ContextWindowSnaps
         <span className="block text-foreground">{label}</span>
         {maxTokens !== null ? (
           <span className="block text-muted-foreground">
-            {gt("{used} of {max} tokens", {
-              used: usage.usedTokens.toLocaleString(locale),
-              max: maxTokens.toLocaleString(locale),
-            })}
+            {gt`${{ used: usage.usedTokens.toLocaleString(locale) }} of ${{ max: maxTokens.toLocaleString(locale) }} tokens`}
           </span>
         ) : null}
         {threshold !== null && threshold > 0 ? (

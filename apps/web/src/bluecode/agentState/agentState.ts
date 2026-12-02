@@ -1,4 +1,4 @@
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 import {
   hasUnseenCompletion,
@@ -64,8 +64,8 @@ export const AGENT_STATE_LABELS = {
   approval: msg("Pending Approval"),
   input: msg("Awaiting Input"),
   request: msg("Guest Request"),
-  limited: msg("Limited", { $context: "thread status: usage limited" }),
+  limited: msg({ context: "thread status: usage limited" })`Limited`,
   failed: msg("Failed"),
   unread: msg("Completed"),
-  woke: msg("Woke", { $context: "thread status: woke from snooze" }),
-} as const satisfies Record<Exclude<AgentState, "idle">, string>;
+  woke: msg({ context: "thread status: woke from snooze" })`Woke`,
+} as const satisfies Record<Exclude<AgentState, "idle">, string | Msg>;

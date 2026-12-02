@@ -22,9 +22,9 @@ export function BrowserControlPill(props: {
       ? UsersIcon
       : EyeIcon;
   const status = yours
-    ? gt("You're in control")
+    ? gt`You're in control`
     : canTake
-      ? gt("Watching", { $context: "preview stream status, viewing without control" })
+      ? gt({ context: "preview stream status, viewing without control" })`Watching`
       : previewStreamControlLabel(control, resolve);
   return (
     <div data-browser-control-pill>
