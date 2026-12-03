@@ -1414,7 +1414,7 @@ ${associatedDomains}
  * BlueCode: signs macOS with our own certificate. electron-builder only signs with identities
  * macOS trusts, so its signing is switched off and scripts/bluecode-mac-after-pack.cjs signs.
  */
-function withMacSignIdentity(
+export function withMacSignIdentity(
   buildConfig: Record<string, unknown>,
   repoRoot: string,
   identity: string | undefined,
@@ -1422,9 +1422,15 @@ function withMacSignIdentity(
   if (!identity || typeof buildConfig.mac !== "object" || buildConfig.mac === null) {
     return buildConfig;
   }
+  const fuses = buildConfig.electronFuses;
   return {
     ...buildConfig,
     afterPack: `${repoRoot}/scripts/bluecode-mac-after-pack.cjs`,
+    // The hook flips the fuses and then signs; an ad hoc re-sign after it would replace that.
+    electronFuses: {
+      ...(typeof fuses === "object" ? fuses : {}),
+      resetAdHocDarwinSignature: false,
+    },
     mac: { ...buildConfig.mac, identity: null },
   };
 }
