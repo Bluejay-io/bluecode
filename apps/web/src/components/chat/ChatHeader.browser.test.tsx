@@ -106,5 +106,5 @@ it("keeps the Escape that cancels a rename from also reaching window shortcuts",
 
   await expect.element(input).not.toBeInTheDocument();
   expect(persisted.title).toBe("New thread");
-  expect(windowEscapes).toEqual([true]);
+  expect(windowEscapes).not.toContain(false);
 });

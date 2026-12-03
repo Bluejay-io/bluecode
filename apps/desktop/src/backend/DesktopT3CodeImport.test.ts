@@ -75,6 +75,10 @@ const makeHarness = Effect.fn("test.makeT3CodeImportHarness")(function* (options
       if (run.spawned !== undefined) yield* Deferred.succeed(run.spawned, undefined);
       const stdout = Stream.make(encoder.encode(jsonLines(run.stdout)));
       const exitCode = ChildProcessSpawner.ExitCode(run.exitCode ?? 0);
+      const exited =
+        run.hold === undefined
+          ? Effect.succeed(exitCode)
+          : Deferred.await(run.hold).pipe(Effect.as(exitCode));
       return ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(321),
         stdout:
@@ -83,10 +87,8 @@ const makeHarness = Effect.fn("test.makeT3CodeImportHarness")(function* (options
             : Stream.fromEffect(Deferred.await(run.hold)).pipe(Stream.flatMap(() => stdout)),
         stderr: Stream.make(encoder.encode(run.stderr ?? "")),
         all: Stream.empty,
-        exitCode:
-          run.hold === undefined
-            ? Effect.succeed(exitCode)
-            : Deferred.await(run.hold).pipe(Effect.as(exitCode)),
+        exitCode: exited,
+        exitStatus: Effect.map(exited, (code) => ({ _tag: "Exited", code })),
         isRunning: Effect.succeed(false),
         kill: () => Effect.void,
         stdin: Sink.drain,
