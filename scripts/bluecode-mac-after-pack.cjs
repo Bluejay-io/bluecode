@@ -13,6 +13,10 @@ module.exports = async (context) => {
   const identity = process.env.BLUECODE_MAC_SIGN_IDENTITY?.trim();
   if (context.electronPlatformName !== "darwin" || !identity) return;
 
+  // electron-builder flips the fuses after this hook, which would change the signed app. Flipping
+  // them first makes its pass write the same bytes again.
+  await context.packager.doAddElectronFuses(context);
+
   const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const keychain = process.env.BLUECODE_MAC_SIGN_KEYCHAIN?.trim();
   const codesign = (args) => {

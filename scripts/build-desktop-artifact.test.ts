@@ -66,6 +66,7 @@ import {
   WSL_RUNTIME_ARCHIVE_HASH_EXTRA_RESOURCE,
   WSL_RUNTIME_ARCHIVE_HASH_NAME,
   WSL_RUNTIME_ARCHIVE_NAME,
+  withMacSignIdentity,
   wslRuntimeArchiveStem,
 } from "./build-desktop-artifact.ts";
 import {
@@ -629,6 +630,18 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         enableNodeCliInspectArguments: false,
         resetAdHocDarwinSignature: false,
       });
+      // BlueCode's afterPack hook signs an otherwise unsigned build; an ad hoc re-sign after it
+      // would replace that signature.
+      const blueCodeSigned = withMacSignIdentity(
+        yield* createBuildConfig("mac", "dmg", "0.0.33", false, false, undefined, undefined),
+        "/repo",
+        "IDENTITY",
+      );
+      assert.deepEqual(blueCodeSigned.electronFuses, {
+        enableNodeCliInspectArguments: false,
+        resetAdHocDarwinSignature: false,
+      });
+      assert.equal(blueCodeSigned.afterPack, "/repo/scripts/bluecode-mac-after-pack.cjs");
     }),
   );
 
