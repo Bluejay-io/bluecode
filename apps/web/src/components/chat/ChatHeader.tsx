@@ -237,6 +237,7 @@ export const ChatHeader = memo(function ChatHeader({
     } else if (event.key === "Escape") {
       event.preventDefault();
       renameCommittedRef.current = true;
+      // BlueCode: the title is a heading, not a button, so there is nothing to refocus.
       setRenaming(null);
     }
   };
