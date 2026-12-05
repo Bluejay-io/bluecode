@@ -2,9 +2,9 @@ import { msg, type Msg } from "gt-react";
 
 import {
   hasUnseenCompletion,
-  resolveSidebarRowStatus,
-  type SidebarThreadStatus,
-} from "~/components/Sidebar.logic";
+  resolveThreadListRowStatus,
+  type ThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
 import type { SidebarThreadSummary } from "~/types";
 
 /**
@@ -26,7 +26,7 @@ export type AgentState =
   | "woke";
 
 export function agentStateOf(
-  status: SidebarThreadStatus,
+  status: ThreadListStatus,
   flags: { readonly isUnread: boolean; readonly isWoke: boolean },
 ): AgentState {
   switch (status) {
@@ -50,7 +50,7 @@ export function agentStateOfShell(
   lastVisitedAt: string | undefined,
 ): AgentState {
   const thread = { ...shell, lastVisitedAt };
-  return agentStateOf(resolveSidebarRowStatus(thread), {
+  return agentStateOf(resolveThreadListRowStatus(thread), {
     isUnread: hasUnseenCompletion(thread),
     isWoke: false,
   });

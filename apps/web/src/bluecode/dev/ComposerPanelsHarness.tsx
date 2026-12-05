@@ -49,7 +49,10 @@ import {
   ComposerSpeechButton,
   ComposerSpeechRecordingPill,
 } from "../../components/chat/ComposerSpeechButton";
-import { ComposerSurface } from "../../components/chat/ComposerSurface";
+import {
+  ComposerSurface,
+  composerMainSurfaceClassName,
+} from "../../components/chat/ComposerSurface";
 import { resolveRuntimeModeOptions } from "../../components/chat/runtimeModeConfig";
 import { Button } from "../../components/ui/button";
 import type { ComposerFileAttachment } from "../../composerDraftStore";
@@ -303,7 +306,10 @@ function Composer(props: {
             >
               {props.above}
               <div className="relative">
-                <ComposerSurface.Main>
+                <div
+                  data-chat-composer-main-surface="true"
+                  className={composerMainSurfaceClassName()}
+                >
                   <div data-chat-composer-surface="true" className="rounded-2xl">
                     <div
                       ref={(node) => props.onBody?.(node)}
@@ -323,7 +329,7 @@ function Composer(props: {
                     </div>
                     {props.footer}
                   </div>
-                </ComposerSurface.Main>
+                </div>
               </div>
             </form>
           </div>
