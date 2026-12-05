@@ -21,7 +21,6 @@ import {
   TurnItemId,
   WS_METHODS,
   WsRpcGroup,
-  type ServerConfigStreamEvent,
   type VcsStatusStreamEvent,
   type ModelSelection,
   type OrchestrationProjectShell,
@@ -60,6 +59,8 @@ export const PROJECT_ID = ProjectId.make("project-render");
 const CODEX = ProviderInstanceId.make("codex");
 const MODEL = { instanceId: CODEX, model: "gpt-5.4" };
 const AT = DateTime.makeUnsafe("2026-03-17T19:12:28.000Z");
+// After the last visit, so the wake is unseen.
+const WOKE_AT = DateTime.makeUnsafe("2026-03-17T20:12:28.000Z");
 
 const descriptor = {
   environmentId: ENVIRONMENT_ID,
@@ -113,6 +114,7 @@ const makeServerConfig = (
   providers: ReadonlyArray<unknown>,
   supportsIssues = false,
   settings: Record<string, unknown> = {},
+  scratchWorkspaceRoot?: string,
 ): ServerConfig => ({
   ...decodeServerConfig({
     environment: {
@@ -121,6 +123,7 @@ const makeServerConfig = (
     },
     auth,
     cwd: "/workspace/render",
+    ...(scratchWorkspaceRoot !== undefined ? { scratchWorkspaceRoot } : {}),
     keybindingsConfigPath: "/workspace/.t3/keybindings.json",
     keybindings: [],
     issues: [],
@@ -238,6 +241,8 @@ export interface FakeThread {
   readonly providerSubagentOf?: ThreadId;
   /** Makes this an older settled thread the shell leaves out; only its family read returns it. */
   readonly olderSettled?: true;
+  /** Makes this a thread whose snooze has ended, which the sidebar marks Woke until it is visited. */
+  readonly woke?: true;
   readonly id: ThreadId;
   readonly title: string;
   /** Defaults to GPT-5.4 on Codex. */
@@ -363,6 +368,7 @@ function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
     settledAt: thread.olderSettled ? AT : null,
     lastVisitedAt: AT,
     deletedAt: null,
+    ...(thread.woke ? { snoozedAt: AT, snoozedUntil: WOKE_AT } : {}),
   };
 }
 
@@ -443,9 +449,25 @@ let configGate: Deferred.Deferred<void> | null = null;
 const awaitConfig = Effect.suspend(() =>
   configGate === null ? Effect.void : Deferred.await(configGate),
 );
+const configSnapshot = () => ({
+  version: 1 as const,
+  type: "snapshot" as const,
+  config: serverConfig(),
+});
+let configSubscriber: Queue.Queue<ReturnType<typeof configSnapshot>> | null = null;
 const subscribeConfig = () =>
-  // BlueCode: subscribeServerConfig also registers the queue, for later scenarios' config.
-  Stream.unwrap(awaitConfig.pipe(Effect.as(subscribeServerConfig())));
+  Stream.unwrap(
+    awaitConfig.pipe(
+      Effect.as(
+        subscribe([configSnapshot()], (queue) => {
+          configSubscriber = queue;
+          return () => {
+            if (configSubscriber === queue) configSubscriber = null;
+          };
+        }),
+      ),
+    ),
+  );
 let vcsStatusSubscriber: Queue.Queue<VcsStatusStreamEvent> | null = null;
 
 const subscribe = <A>(first: ReadonlyArray<A>, register?: (queue: Queue.Queue<A>) => () => void) =>
@@ -459,17 +481,6 @@ const subscribe = <A>(first: ReadonlyArray<A>, register?: (queue: Queue.Queue<A>
       }
       return Stream.fromQueue(queue);
     }),
-  );
-
-// BlueCode: the connection outlives each test, so a new scenario's config reaches the app as an update.
-const serverConfigSubscribers = new Set<Queue.Queue<ServerConfigStreamEvent>>();
-const subscribeServerConfig = () =>
-  subscribe<ServerConfigStreamEvent>(
-    [{ version: 1, type: "snapshot", config: serverConfig() }],
-    (queue) => {
-      serverConfigSubscribers.add(queue);
-      return () => serverConfigSubscribers.delete(queue);
-    },
   );
 
 const handlers: Record<string, (input: never) => unknown> = {
@@ -646,6 +657,7 @@ export function installFakeEnvironment(
     readonly holdCommand?: (command: OrchestrationV2Command) => boolean;
     readonly providers?: ReadonlyArray<unknown>;
     readonly settings?: Record<string, unknown>;
+    readonly scratchWorkspaceRoot?: string;
     readonly holdConfig?: boolean;
   },
 ): Disposable {
@@ -656,9 +668,13 @@ export function installFakeEnvironment(
       options?.providers ?? [CODEX_PROVIDER],
       fixtures.some((thread) => (thread.issues?.length ?? 0) > 0),
       options?.settings,
+      options?.scratchWorkspaceRoot,
     ),
     keybindings: options?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS,
   };
+  if (configSubscriber !== null && configGate === null) {
+    Effect.runSync(Queue.offer(configSubscriber, configSnapshot()));
+  }
   dispatched = [];
   acceptCommands = options?.acceptCommands === true;
   projects = [
@@ -670,9 +686,6 @@ export function installFakeEnvironment(
     })),
   ];
   holdCommand = options?.holdCommand ?? (() => false);
-  for (const queue of serverConfigSubscribers) {
-    Queue.offerUnsafe(queue, { version: 1, type: "snapshot", config: serverConfig() });
-  }
   globalThis.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), window.location.href);
     if (url.origin !== window.location.origin) return realFetch(input, init);
