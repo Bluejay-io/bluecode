@@ -144,6 +144,8 @@ const make = Effect.gen(function* () {
     },
     Effect.scoped,
     Effect.provideService(HttpClient.HttpClient, http),
+    // BlueCode: a redirect would carry the server's headers to wherever it points.
+    Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
     // The address and token are the user's; neither goes into traces.
     Effect.provideService(HttpClient.TracerPropagationEnabled, false),
     Effect.provideService(HttpClient.TracerDisabledWhen, () => true),
