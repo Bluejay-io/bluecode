@@ -24,7 +24,7 @@ export function ContextUsageRing({ usage }: { readonly usage: ContextWindowSnaps
       ? Math.round(Math.max(0, Math.min(100, usage.usedPercentage)))
       : null;
   const threshold = usage.autoCompactThreshold ?? null;
-  const usedTokens = formatContextWindowTokens(usage.usedTokens);
+  const usedTokens = formatContextWindowTokens(usage.usedTokens, locale);
   const label =
     used !== null ? gt`Context: ${{ used }}% used` : gt`Context: ${{ usedTokens }} tokens used`;
   return (

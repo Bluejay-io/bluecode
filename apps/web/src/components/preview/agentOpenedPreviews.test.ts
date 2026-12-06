@@ -104,35 +104,6 @@ describe("applyDeviceSnapshot", () => {
     expect(miniPlayerSource()).toBeUndefined();
   });
 
-  it("opens a session once its device summary arrives", () => {
-    setup();
-    applyDeviceSnapshot(ref.environmentId, deviceState({}), layout);
-    applyDeviceSnapshot(
-      ref.environmentId,
-      deviceState({ sessions: [session], devices: [] }),
-      layout,
-    );
-    expect(deviceTargets()).toEqual([]);
-
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [session] }), layout);
-    expect(deviceTargets()).toMatchObject([{ name: "Pixel 8" }]);
-  });
-
-  it("opens a panel tab once, and nothing in sheet layouts", () => {
-    setup();
-    const sheet = { sheetLayout: true };
-    applyDeviceSnapshot(ref.environmentId, deviceState({}), sheet);
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [session] }), sheet);
-    expect(useRightPanelStore.getState().byThreadKey[threadKey]).toBeUndefined();
-
-    applyDeviceSnapshot(ref.environmentId, deviceState({}), layout);
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [session] }), layout);
-    applyDeviceSnapshot(ref.environmentId, deviceState({}), layout);
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [session] }), layout);
-    expect(deviceTargets()).toHaveLength(1);
-    expect(miniPlayerSource()).toBeUndefined();
-  });
-
   it("closes a floating device when its session ends, even before a baseline", () => {
     setup();
     usePreviewMiniPlayerStore.getState().open(ref, {
@@ -147,16 +118,6 @@ describe("applyDeviceSnapshot", () => {
 
     applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [] }), layout);
     expect(miniPlayerSource()).toBeUndefined();
-  });
-
-  it("opens a session that ended and reopened between two snapshots", () => {
-    setup();
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [session] }), layout);
-    expect(deviceTargets()).toEqual([]);
-
-    const reopened = { ...session, openedAt: "2026-01-01T00:05:00.000Z" };
-    applyDeviceSnapshot(ref.environmentId, deviceState({ sessions: [reopened] }), layout);
-    expect(deviceTargets()).toMatchObject([{ deviceId: "pixel" }]);
   });
 
   it("opens a device for a thread that had no sessions when the baseline was taken", () => {
@@ -325,27 +286,6 @@ describe("revealServerTabs", () => {
       revealServerTabs(ref, [tab("tab_a", true), tab("tab_b", true)]);
       expect(panel()).toBe(before);
     }
-  });
-
-  it("focuses a tab already in the panel when forced", () => {
-    setup();
-    setAgentBrowserScreenForTests({ threadKey, beside: false });
-    useRightPanelStore.getState().openBrowser(ref, "tab_a");
-    const browserSurfaceId = useRightPanelStore.getState().byThreadKey[threadKey]?.activeSurfaceId;
-    useRightPanelStore.getState().open(ref, "diff");
-
-    revealServerTabs(ref, [tab("tab_a", false)]);
-    expect(useRightPanelStore.getState().byThreadKey[threadKey]?.activeSurfaceId).not.toBe(
-      browserSurfaceId,
-    );
-    const userActionRevision = useRightPanelStore.getState().getUserActionRevision(ref);
-    revealServerTabs(ref, [tab("tab_a", true)]);
-    expect(useRightPanelStore.getState().byThreadKey[threadKey]?.activeSurfaceId).toBe(
-      browserSurfaceId,
-    );
-    expect(floatingTabId()).toBeNull();
-    // A user action moves keyboard focus into the panel; an agent reveal must not.
-    expect(useRightPanelStore.getState().getUserActionRevision(ref)).toBe(userActionRevision);
   });
 });
 

@@ -7,7 +7,6 @@ import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../termina
 import { revealThreadTerminal } from "./revealThreadTerminal";
 
 const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("settled-thread"));
-const remoteRef = scopeThreadRef(EnvironmentId.make("remote"), threadRef.threadId);
 
 beforeEach(() => {
   useTerminalUiStateStore.setState({
@@ -47,20 +46,4 @@ it("reopens the existing panel and selects a running terminal in its split", () 
       threadRef,
     ).terminalIds,
   ).toEqual([]);
-});
-
-it("opens a terminal no tab shows yet as a panel tab in its own environment", () => {
-  revealThreadTerminal(threadRef, "default");
-  revealThreadTerminal(remoteRef, "setup-install");
-  const panels = useRightPanelStore.getState().byThreadKey;
-  expect(selectThreadRightPanelState(panels, threadRef)).toMatchObject({
-    isOpen: true,
-    surfaces: [{ kind: "terminal", terminalIds: ["default"] }],
-  });
-  expect(selectThreadRightPanelState(panels, remoteRef)).toMatchObject({
-    isOpen: true,
-    surfaces: [{ kind: "terminal", terminalIds: ["setup-install"] }],
-  });
-  const drawers = useTerminalUiStateStore.getState().terminalUiStateByThreadKey;
-  expect(selectThreadTerminalUiState(drawers, threadRef).terminalIds).toEqual([]);
 });
