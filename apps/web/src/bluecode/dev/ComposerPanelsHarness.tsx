@@ -385,7 +385,7 @@ function Harness() {
                         respondingRequestIds={[]}
                         answers={{}}
                         questionIndex={0}
-                        onToggleOption={noop}
+                        onToggleOption={() => false}
                         onAdvance={noop}
                         onDismiss={noop}
                       />

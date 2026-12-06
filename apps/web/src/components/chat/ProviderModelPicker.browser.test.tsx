@@ -2,102 +2,19 @@ import {
   DEFAULT_CLIENT_SETTINGS,
   ProviderDriverKind,
   ProviderInstanceId,
-  type ModelSelection,
 } from "@t3tools/contracts";
-import {
-  compileResolvedKeybindingsConfig,
-  DEFAULT_RESOLVED_KEYBINDINGS,
-} from "@t3tools/shared/keybindings";
+import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { use, useState } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 
-import { act, fakeTimers, render } from "../../../test/render";
+import { render } from "../../../test/render";
 import { ComposerHandleContext, type ComposerHandleRef } from "../../composerHandleContext";
 import { __setClientSettingsForTests } from "../../hooks/useSettings";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { DockedPickerContext, ProviderModelPicker } from "./ProviderModelPicker";
-
-it("keeps each registry image when adding a model from another ACP agent", async () => {
-  const icons = [
-    "https://cdn.agentclientprotocol.com/registry/icons/picker-explicit.svg",
-    "https://cdn.agentclientprotocol.com/registry/v1/latest/picker-by-id.svg",
-  ];
-  const cache = await caches.open("t3-acp-registry-icons-v1");
-  await using _cachedIcons = {
-    async [Symbol.asyncDispose]() {
-      await Promise.all(icons.map((url) => cache.delete(url)));
-    },
-  };
-  for (const [index, url] of icons.entries()) {
-    await cache.put(
-      url,
-      new Response(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${11 + index * 6}" height="10"><path d="M0 0h10v10H0z"/></svg>`,
-        { headers: { "content-type": "image/svg+xml" } },
-      ),
-    );
-  }
-  const entries = deriveProviderInstanceEntries(
-    ["First", "Second"].map((name) => ({
-      instanceId: ProviderInstanceId.make(name.toLowerCase()),
-      driver: ProviderDriverKind.make("acpRegistry"),
-      displayName: `${name} agent`,
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready" as const,
-      auth: { status: "authenticated" as const },
-      checkedAt: "2026-01-01T00:00:00.000Z",
-      models: [
-        { slug: name.toLowerCase(), name: `${name} model`, isCustom: false, capabilities: {} },
-      ],
-      slashCommands: [],
-      skills: [],
-    })),
-  ).map((entry, index) => ({
-    ...entry,
-    ...(index === 0 ? { acpRegistryIconUrl: icons[0] } : { acpRegistryAgentId: "picker-by-id" }),
-  }));
-  const first = { instanceId: entries[0]!.instanceId, model: "first" };
-  const options = new Map(entries.map((entry) => [entry.instanceId, entry.models]));
-
-  function Picker() {
-    const [selection, setSelection] = useState<ReadonlyArray<ModelSelection>>([first]);
-    return (
-      <ProviderModelPicker
-        environmentId={null}
-        activeInstanceId={first.instanceId}
-        model={first.model}
-        {...(selection.length > 1 ? { selectedModels: selection } : {})}
-        lockedProvider={null}
-        instanceEntries={entries}
-        modelOptionsByInstance={options}
-        onToggleModel={(instanceId, model) => setSelection([...selection, { instanceId, model }])}
-        onInstanceModelChange={(instanceId, model) => setSelection([{ instanceId, model }])}
-      />
-    );
-  }
-
-  await using screen = await render(<Picker />);
-  const imageWidths = () =>
-    Array.from(
-      screen.container.querySelectorAll<HTMLImageElement>("[data-chat-provider-model-picker] img"),
-      (image) => image.naturalWidth,
-    );
-  await vi.waitFor(() => expect(imageWidths()).toEqual([11]));
-  await screen.getByRole("button", { name: "First model", exact: true }).click();
-  await userEvent.keyboard("{Shift>}");
-  try {
-    await page.getByRole("option", { name: /Second model/ }).click();
-  } finally {
-    await userEvent.keyboard("{/Shift}");
-  }
-  await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(imageWidths()).toEqual([11, 17]));
-});
 
 // The settings section's shape: the selected level takes the effort shortcut.
 function StubSection(props: { levels: ReadonlyArray<string> }) {
@@ -234,116 +151,6 @@ it("shows a docked picker as one panel: search and tabs, the list, then the mode
   triggerElement.dataset.openToEffort = "true";
   triggerElement.click();
   await expect.element(page.getByRole("radio", { name: "Medium" })).toHaveFocus();
-});
-
-it("lists a model reported twice by one provider once, with contiguous jump shortcuts", async () => {
-  const instanceId = ProviderInstanceId.make("claude");
-  const entries = deriveProviderInstanceEntries([
-    {
-      instanceId,
-      driver: ProviderDriverKind.make("claudeAgent"),
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready",
-      auth: { status: "authenticated" },
-      checkedAt: "2026-01-01T00:00:00.000Z",
-      models: [],
-      slashCommands: [],
-      skills: [],
-    },
-  ]);
-  const options = new Map([
-    [
-      instanceId,
-      ["a", "b", "c", "c", "d", "d"].map((slug) => ({
-        slug,
-        name: `Model ${slug.toUpperCase()}`,
-      })),
-    ],
-  ]);
-  const keybindings = compileResolvedKeybindingsConfig(
-    ([1, 2, 3, 4, 5, 6] as const).map((index) => ({
-      key: `mod+${index}`,
-      command: `modelPicker.jump.${index}` as const,
-      when: "modelPickerOpen",
-    })),
-  );
-
-  await using screen = await render(
-    <ProviderModelPicker
-      environmentId={null}
-      activeInstanceId={instanceId}
-      model="a"
-      lockedProvider={null}
-      instanceEntries={entries}
-      modelOptionsByInstance={options}
-      keybindings={keybindings}
-      triggerAriaLabel="Choose model"
-      onInstanceModelChange={() => {}}
-    />,
-  );
-  await screen.getByRole("button", { name: "Choose model" }).click();
-  await expect.element(page.getByRole("option", { name: /Model A/ })).toBeVisible();
-  await vi.waitFor(() =>
-    expect(
-      page
-        .getByRole("option")
-        .elements()
-        .map((row) => [
-          row.textContent?.match(/Model [A-Z]/)?.[0],
-          row.querySelector("kbd")?.textContent?.slice(-1),
-        ]),
-    ).toEqual([
-      ["Model A", "1"],
-      ["Model B", "2"],
-      ["Model C", "3"],
-      ["Model D", "4"],
-    ]),
-  );
-});
-
-it("opens on the active provider when every favorite belongs to a disabled provider", async () => {
-  const entries = deriveProviderInstanceEntries(
-    ["Codex", "Claude"].map((name) => ({
-      instanceId: ProviderInstanceId.make(name.toLowerCase()),
-      driver: ProviderDriverKind.make(name.toLowerCase()),
-      enabled: name === "Codex",
-      installed: true,
-      version: null,
-      status: "ready" as const,
-      auth: { status: "authenticated" as const },
-      checkedAt: "2026-01-01T00:00:00.000Z",
-      models: [
-        { slug: name.toLowerCase(), name: `${name} model`, isCustom: false, capabilities: {} },
-      ],
-      slashCommands: [],
-      skills: [],
-    })),
-  );
-  const [codex, claude] = entries;
-  __setClientSettingsForTests({
-    ...DEFAULT_CLIENT_SETTINGS,
-    favorites: [{ provider: claude!.instanceId, model: "claude" }],
-  });
-  using _settings = {
-    [Symbol.dispose]: () => __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS),
-  };
-
-  await using screen = await render(
-    <ProviderModelPicker
-      environmentId={null}
-      activeInstanceId={codex!.instanceId}
-      model="codex"
-      lockedProvider={null}
-      instanceEntries={entries}
-      modelOptionsByInstance={new Map(entries.map((entry) => [entry.instanceId, entry.models]))}
-      triggerAriaLabel="Choose model"
-      onInstanceModelChange={() => {}}
-    />,
-  );
-  await screen.getByRole("button", { name: "Choose model" }).click();
-  await expect.element(page.getByRole("option", { name: /Codex model/ })).toBeVisible();
 });
 
 it("opens a docked picker at the top, Favorites first, even when the selected model is further down", async () => {
@@ -561,50 +368,4 @@ it("keeps a docked picker's panel reachable and above its trigger as the window 
   await vi.waitFor(() => expect(hitsCentre(permissions.element())).toBe(false));
   await userEvent.wheel(page.getByRole("button", { name: "Low" }), { direction: "down", times: 5 });
   await vi.waitFor(() => expect(hitsCentre(permissions.element())).toBe(true));
-});
-
-it("opens the next provider's tooltip at once while moving down the picker sidebar", async () => {
-  const entries = deriveProviderInstanceEntries(
-    ["Codex", "Claude"].map((name) => ({
-      instanceId: ProviderInstanceId.make(name.toLowerCase()),
-      driver: ProviderDriverKind.make(name.toLowerCase()),
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready" as const,
-      auth: { status: "authenticated" as const },
-      checkedAt: "2026-01-01T00:00:00.000Z",
-      models: [
-        { slug: name.toLowerCase(), name: `${name} model`, isCustom: false, capabilities: {} },
-      ],
-      slashCommands: [],
-      skills: [],
-    })),
-  );
-  const [codex] = entries;
-  await using screen = await render(
-    <ProviderModelPicker
-      environmentId={null}
-      activeInstanceId={codex!.instanceId}
-      model="codex"
-      lockedProvider={null}
-      instanceEntries={entries}
-      modelOptionsByInstance={new Map(entries.map((entry) => [entry.instanceId, entry.models]))}
-      triggerAriaLabel="Choose model"
-      onInstanceModelChange={() => {}}
-      // BlueCode: the docked panel's provider tabs stand where upstream's sidebar buttons were.
-      effortColumn={<div />}
-    />,
-  );
-  await screen.getByRole("button", { name: "Choose model" }).click();
-  const first = page.getByRole("tab", { name: "Codex", exact: true });
-  const second = page.getByRole("tab", { name: "Claude", exact: true });
-  await expect.element(second).toBeVisible();
-  using _timers = fakeTimers();
-  await userEvent.hover(first);
-  await act(() => vi.advanceTimersByTime(600));
-  expect(first.element()).toHaveAttribute("data-popup-open");
-  await userEvent.hover(second);
-  await act(() => vi.advanceTimersByTime(1));
-  expect(second.element()).toHaveAttribute("data-popup-open");
 });

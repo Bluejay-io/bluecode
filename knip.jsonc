@@ -13,6 +13,7 @@
         ".coderabbit.config.ts",
         ".github/scripts/thread-transfer-report.cjs",
         ".github/scripts/pr-limits.cjs",
+        ".github/scripts/test-delta.cjs",
       ],
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
@@ -34,6 +35,7 @@
         "fixtures/*/*.js",
         "knip-schemas.ts",
         "linux-after-pack.ts",
+        "mobile-behavior/fake-fx.ts",
         "mobile-behavior/run.ts",
         "mobile-native-client.ts",
         // e2e loads its config and the scenarios by path, and starts the app script.
@@ -50,9 +52,7 @@
       ],
       "ignoreDependencies": ["esbuild"],
       // The `t3` npm package's files: copied into the package, never imported.
-      // knip-schemas.test.ts writes a throwaway project to .knip-test-*, which a
-      // knip run beside it in check:changed must not report.
-      "ignore": ["npm-launcher/**", ".knip-test-*/**"],
+      "ignore": ["npm-launcher/**"],
     },
     "apps/server": {
       // Vite+ pack entries and the launcher used by installed background services.
@@ -118,6 +118,9 @@
         "src/bluecode/icons/lucide-react.ts": ["exports", "duplicates"],
         // BlueCode: live rows carry no icons, so nothing renders upstream's provider logo.
         "src/components/chat/ProviderStartingIcon.tsx": ["files"],
+        // BlueCode: upstream's controls bar and theme settings import these; BlueCode's do not.
+        "src/components/chat/ComposerModelEffort.tsx": ["exports"],
+        "src/themePalette.ts": ["exports"],
       },
     },
     "apps/docs": {
@@ -178,6 +181,8 @@
     "packages/*": {
       // These workspace packages are private to this monorepo.
       "includeEntryExports": true,
+      // BlueCode: upstream's analytics default reads isCiEnvironment; BlueCode's analytics are off.
+      "ignoreIssues": { "src/otelEnvironment.ts": ["exports"] },
     },
     "packages/effect-acp": {
       "includeEntryExports": true,
