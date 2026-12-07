@@ -80,7 +80,7 @@ import {
 import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
-import type { RightPanelSurface } from "~/rightPanelStore";
+import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
 import { ChatIcon, SideChatIcon } from "~/bluecode/icons/SideChatIcon";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
@@ -162,6 +162,7 @@ export interface RightPanelTabsProps {
   previewRuntimeTabId?: ((tabId: string) => string) | undefined;
   terminalLabelsById: ReadonlyMap<string, string>;
   onActivate: (surface: RightPanelSurface) => void;
+  onKeepFile?: (relativePath: string) => void;
   onRenameDevice?: (surfaceId: string, title: string) => void;
   onCloseSurface: (surface: RightPanelSurface) => void;
   onCloseSelectedSurfaces: (surfaces: readonly RightPanelSurface[]) => void;
@@ -262,6 +263,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
 
 type TabContextMenuAction =
   | "open-in-main-view"
+  | "keep-open"
   | "rename"
   | "copy-path"
   | "duplicate"
@@ -1002,6 +1004,7 @@ function SortableTabList(props: {
 }
 
 interface RightPanelTabHandlers {
+  onKeepFile: (relativePath: string) => void;
   onActivate: (surface: RightPanelSurface, extendSelection: boolean) => void;
   onClose: (surface: RightPanelSurface) => void;
   onAuxClick: (event: ReactMouseEvent, surface: RightPanelSurface) => void;
@@ -1046,6 +1049,7 @@ function RightPanelTab(
     audio,
     audioRuntimeTabId,
     onActivate,
+    onKeepFile,
     onClose,
     onAuxClick,
     onContextMenu,
@@ -1162,6 +1166,9 @@ function RightPanelTab(
             <button
               type="button"
               onDoubleClick={(event) => {
+                if (!event.shiftKey && isPreviewFileSurface(surface)) {
+                  onKeepFile(surface.relativePath);
+                }
                 if (!event.shiftKey && surface.kind === "device" && props.canRename) {
                   onStartRename(surface.id);
                 }
@@ -1176,7 +1183,9 @@ function RightPanelTab(
               aria-description={props.agentDriving ? gt`Agent is using this tab` : undefined}
               onClick={(event) => onActivate(surface, event.shiftKey)}
             >
-              <span className="truncate">{title}</span>
+              <span className={cn("truncate", isPreviewFileSurface(surface) && "italic")}>
+                {title}
+              </span>
             </button>
           }
           label={
@@ -1419,7 +1428,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     if (event.defaultPrevented || event.isComposing) return;
     if (
       resolveShortcutCommand(event, props.keybindings, {
-        context: { ...props.getShortcutContext(), rightPanelOpen: true },
+        matchCommand: (candidate) => candidate === "rightPanel.new",
+        readContext: () => ({ ...props.getShortcutContext(), rightPanelOpen: true }),
       }) !== "rightPanel.new"
     )
       return;
@@ -1469,6 +1479,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     const items: ContextMenuItem<TabContextMenuAction>[] = [];
     if ((surface.kind === "thread" || surface.kind === "linked-thread") && props.onOpenInMainView) {
       items.push({ id: "open-in-main-view", label: gt`Open in main view` });
+    }
+    if (isPreviewFileSurface(surface) && props.onKeepFile) {
+      items.push({ id: "keep-open", label: gt`Keep open` });
     }
     if (surface.kind === "device" && props.onRenameDevice)
       items.push({ id: "rename", label: gt`Rename` });
@@ -1525,6 +1538,11 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       case "open-in-main-view":
         if (surface.kind === "thread" || surface.kind === "linked-thread") {
           props.onOpenInMainView?.(surface);
+        }
+        break;
+      case "keep-open":
+        if (isPreviewFileSurface(surface)) {
+          props.onKeepFile?.(surface.relativePath);
         }
         break;
       case "rename":
@@ -1588,6 +1606,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     },
   );
   const onCloseTab = useStableCallback(props.onCloseSurface);
+  const onKeepFileTab = useStableCallback((relativePath: string) => {
+    props.onKeepFile?.(relativePath);
+  });
   const onTabAuxClick = useStableCallback(handleTabAuxClick);
   const onTabContextMenu = useStableCallback(
     (event: ReactMouseEvent, surface: RightPanelSurface) => {
@@ -1799,6 +1820,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         previewTabId !== null && previewTabId === agentTabId ? agentDriving : null
                       }
                       onActivate={onActivateTab}
+                      onKeepFile={onKeepFileTab}
                       onClose={onCloseTab}
                       onAuxClick={onTabAuxClick}
                       onContextMenu={onTabContextMenu}

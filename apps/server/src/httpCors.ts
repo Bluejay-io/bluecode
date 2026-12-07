@@ -7,8 +7,11 @@ export const browserApiCorsAllowedHeaders = [
   "traceparent",
   "content-type",
   "dpop",
+  "if-none-match",
+  "if-modified-since",
   ORCHESTRATION_PROTOCOL_HEADER,
 ] as const;
+export const browserApiCorsExposedHeaders = ["etag"] as const;
 
 // BlueCode: its own renderer origins, plus T3 Code's so either desktop app can reach this server.
 export const DESKTOP_RENDERER_ORIGINS = [

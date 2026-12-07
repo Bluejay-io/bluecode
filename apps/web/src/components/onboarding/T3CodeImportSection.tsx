@@ -16,7 +16,8 @@ import {
 } from "../../state/desktopT3CodeImport";
 import { useEnvironmentQuery } from "../../state/query";
 import { Button } from "../ui/button";
-import { RowIcon, WelcomeSection } from "./welcomeLayout";
+import { RowIcon } from "./WelcomeAgentSetup";
+import { WelcomeSection } from "./welcomeLayout";
 
 const PHASE_MESSAGES = {
   preflight: msg("Checking your T3 Code data…"),
