@@ -78,6 +78,8 @@
         "@effect/platform-node-shared",
         "@t3tools/web",
         "ffi-rs",
+        "koffi",
+        "speech-rule-engine",
         "transcribe-cpp",
       ],
     },
@@ -121,6 +123,8 @@
         // BlueCode: upstream's controls bar and theme settings import these; BlueCode's do not.
         "src/components/chat/ComposerModelEffort.tsx": ["exports"],
         "src/themePalette.ts": ["exports"],
+        // BlueCode: upstream's sidebar empty state reads draft labels; BlueCode's counts listed rows.
+        "src/components/sidebar/SidebarDraftBlock.tsx": ["exports"],
       },
     },
     "apps/docs": {

@@ -200,8 +200,8 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       !readEnvironmentScope(environmentId, AuthTerminalReadScope)
         ? null
         : findReusableProjectScriptTerminal({
-            // BlueCode: scripts reuse an idle panel terminal, or a server session such as a
-            // worktree setup shell that this client has not shown yet.
+            // BlueCode: scripts reuse an idle panel terminal, or a server session this client has
+            // not shown yet, such as one another window started; the helper drops setup-script shells.
             drawerTerminalIds: [
               ...new Set([...panelTerminalIds, ...activeServerOrderedTerminalIds]),
             ],
