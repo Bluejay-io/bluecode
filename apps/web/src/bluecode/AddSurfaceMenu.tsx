@@ -83,6 +83,8 @@ export function AddSurfaceMenu(props: {
         className={action.available ? undefined : "data-disabled:pointer-events-auto"}
         disabled={!action.available}
         aria-keyshortcuts={action.shortcut}
+        onPointerEnter={action.available && "onPreload" in action ? action.onPreload : undefined}
+        onFocus={action.available && "onPreload" in action ? action.onPreload : undefined}
         onClick={() => pick(action.onClick)}
       >
         <Icon />

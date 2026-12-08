@@ -192,6 +192,8 @@ export const PreviewSessionSnapshot = Schema.Struct({
   agentActiveAt: Schema.optional(Schema.String),
   // BlueCode: a person holds the tab's streamed control, so the agent cannot act on it.
   humanControlled: Schema.optional(Schema.Boolean),
+  /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+  openerTabId: Schema.optional(PreviewTabId),
   updatedAt: Schema.String,
 });
 export type PreviewSessionSnapshot = typeof PreviewSessionSnapshot.Type;
