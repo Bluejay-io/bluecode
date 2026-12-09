@@ -292,6 +292,17 @@ describe("revealServerTabs", () => {
       expect(panel()).toBe(before);
     }
   });
+
+  // BlueCode: nothing floats, and a panel the user closed on the tab stays shut.
+  it("does not float a revealed tab that is only in the closed panel", () => {
+    setup();
+    setAgentBrowserScreenForTests(besideChat);
+    useRightPanelStore.getState().openBrowser(ref, "tab_a");
+    useRightPanelStore.getState().close(ref);
+    revealServerTabs(ref, [tab("tab_a", false)]);
+    expect(floatingTabId()).toBeNull();
+    expect(panel()?.isOpen).toBe(false);
+  });
 });
 
 describe("followPreviewSessions", () => {
