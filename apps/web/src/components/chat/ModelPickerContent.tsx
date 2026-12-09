@@ -370,6 +370,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     sections: ReadonlyArray<{ id: string; title: string }>,
     active: string | null,
   ) => ReactNode;
+  onAddProvider?: () => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
