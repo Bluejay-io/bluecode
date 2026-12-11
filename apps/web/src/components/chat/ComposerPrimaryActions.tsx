@@ -25,8 +25,8 @@ import { StageBackdropButtonArt, useSidebarStageBackdropVariant } from "../Sideb
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { ComposerPrimarySlot } from "~/bluecode/composerPrimarySlot";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ComposerFilledPillContext } from "./ComposerSpeechButton";
 import {
   alternateComposerDispatchAction,
   resolveComposerDispatchMode,
@@ -43,6 +43,10 @@ interface PendingActionState {
 interface ComposerPrimaryActionsProps {
   /** Footer controls (dictation) that always sit right before the primary button. */
   children?: ReactNode;
+  /** Dictation's mic, or its recording controls, sharing one capsule with send and stop. */
+  speechAction?: ReactNode;
+  /** Dictation's floating status: an error, a model download, or transcript cleanup. */
+  speechNotice?: ReactNode;
   compact: boolean;
   canOperateThread: boolean;
   pendingAction: PendingActionState | null;
@@ -107,6 +111,63 @@ const messageActionPillClassName =
 const preventPointerFocus: PointerEventHandler<HTMLElement> = (event) => {
   event.preventDefault();
 };
+
+/** Floats dictation's status above its control, inside a `relative` parent, so nothing beside it moves. */
+export function ComposerFloatingNotice(props: { children: ReactNode }) {
+  return props.children ? (
+    <span className="absolute end-0 bottom-full z-20 mb-2 w-max max-w-[min(22rem,calc(100vw-2rem))]">
+      {props.children}
+    </span>
+  ) : null;
+}
+
+/**
+ * Joins dictation to the primary button in one capsule, so the mic turning into Stop and
+ * Send finishing the recording read as one control. Without dictation it adds nothing.
+ */
+function ComposerJoinedActions(props: {
+  speechAction: ReactNode;
+  /** Dictation's error, download or cleanup status. It floats, so nothing beside the pill moves. */
+  notice: ReactNode;
+  /** Send's own fill, spread behind the mic too. Absent for Stop, which stays a separate button. */
+  fill?: { readonly art: ReactNode } | undefined;
+  children: ReactNode;
+}) {
+  if (!props.speechAction) return props.children;
+  const notice = <ComposerFloatingNotice>{props.notice}</ComposerFloatingNotice>;
+  if (!props.fill) {
+    return (
+      // The gaps make this as wide as the filled pill, so a turn starting or ending moves nothing.
+      <span
+        data-composer-joined-actions="true"
+        className="relative flex shrink-0 items-center gap-2 sm:gap-1"
+      >
+        {notice}
+        {props.speechAction}
+        {props.children}
+      </span>
+    );
+  }
+  return (
+    <span data-composer-joined-actions="true" className="relative flex shrink-0">
+      {notice}
+      <span
+        className={cn(
+          "relative isolate flex items-center overflow-hidden rounded-full shadow-xs",
+          props.fill.art
+            ? "text-white shadow-black/24"
+            : "bg-message-action text-message-action-foreground shadow-message-action/24",
+        )}
+        // BlueCode: Capy's solid button look (buttons.css).
+        data-primary-action={props.fill.art ? "stage" : "solid"}
+      >
+        {props.fill.art}
+        <ComposerFilledPillContext value={true}>{props.speechAction}</ComposerFilledPillContext>
+        {props.children}
+      </span>
+    </span>
+  );
+}
 
 type StopPhase = "pending" | "timedOut" | "landed" | null;
 
@@ -245,6 +306,8 @@ export function CollapsedComposerStopAction({
 
 export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   children,
+  speechAction = null,
+  speechNotice = null,
   compact,
   canOperateThread,
   pendingAction,
@@ -392,7 +455,9 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     return (
       <>
         {children}
-        {renderStopGenerationButton(false)}
+        <ComposerJoinedActions speechAction={speechAction} notice={speechNotice}>
+          {renderStopGenerationButton(false)}
+        </ComposerJoinedActions>
       </>
     );
   }
@@ -446,17 +511,28 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         : submitLabel);
 
   const isBusyOrHeld = isSendBusy || isSendHeld;
+  const sendButtonArt = stageBackdropVariant ? (
+    <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <StageBackdropButtonArt variant={stageBackdropVariant} />
+    </span>
+  ) : null;
+  // Inside the filled pill the pill carries the fill, so Send is only its glyph and hover.
+  const sendSharesPill = Boolean(speechAction);
   const sendButton = (
     <button
       type={showResume ? "button" : "submit"}
-      className={cn(
-        "relative isolate flex h-9 w-9 items-center justify-center overflow-hidden rounded-full shadow-xs transition-all duration-150 enabled:cursor-pointer enabled:inset-shadow-control-highlight hover:scale-105 active:inset-shadow-control-pressed active:shadow-none disabled:pointer-events-none disabled:shadow-none disabled:hover:scale-100 sm:h-8 sm:w-8 [&_svg]:pointer-events-none",
-        stageBackdropVariant
-          ? "bg-transparent text-white enabled:shadow-black/24 enabled:hover:brightness-110 disabled:opacity-64"
-          : "bg-message-action text-message-action-foreground enabled:shadow-message-action/24 enabled:ring-1 enabled:ring-inset enabled:ring-black/10 hover:bg-message-action-hover disabled:bg-foreground/12 disabled:text-muted-foreground",
-      )}
-      // BlueCode: Capy's solid button look (buttons.css).
-      data-primary-action={stageBackdropVariant ? "stage" : "solid"}
+      className={
+        sendSharesPill
+          ? "relative flex h-9 w-9 items-center justify-center rounded-full text-current outline-none transition-colors duration-150 enabled:cursor-pointer enabled:hover:bg-white/16 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 sm:h-8 sm:w-8 [&_svg]:pointer-events-none"
+          : cn(
+              "relative isolate flex h-9 w-9 items-center justify-center overflow-hidden rounded-full shadow-xs transition-all duration-150 enabled:cursor-pointer enabled:inset-shadow-control-highlight hover:scale-105 active:inset-shadow-control-pressed active:shadow-none disabled:pointer-events-none disabled:shadow-none disabled:hover:scale-100 sm:h-8 sm:w-8 [&_svg]:pointer-events-none",
+              stageBackdropVariant
+                ? "bg-transparent text-white enabled:shadow-black/24 enabled:hover:brightness-110 disabled:opacity-64"
+                : "bg-message-action text-message-action-foreground enabled:shadow-message-action/24 enabled:ring-1 enabled:ring-inset enabled:ring-black/10 hover:bg-message-action-hover disabled:bg-foreground/12 disabled:text-muted-foreground",
+            )
+      }
+      // BlueCode: Capy's solid button look (buttons.css); inside the pill, the pill carries it.
+      data-primary-action={sendSharesPill ? undefined : stageBackdropVariant ? "stage" : "solid"}
       {...pointerFocusProps}
       onClick={(event) => {
         if (stopPhase === "landed") {
@@ -475,11 +551,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       aria-label={submitStatus ?? submitLabel}
       aria-busy={isBusyOrHeld || undefined}
     >
-      {stageBackdropVariant ? (
-        <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-          <StageBackdropButtonArt variant={stageBackdropVariant} />
-        </span>
-      ) : null}
+      {sendSharesPill ? null : sendButtonArt}
       {isBusyOrHeld ? (
         <Spinner size="sm" aria-hidden="true" />
       ) : showResume ? (
@@ -504,30 +576,36 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     </button>
   );
 
-  const submit = (
-    <Tooltip key="submit">
-      <TooltipTrigger render={<span className="inline-flex" />}>{sendButton}</TooltipTrigger>
-      <TooltipPopup>{submitTooltip}</TooltipPopup>
-    </Tooltip>
-  );
-  // BlueCode: with nothing to send, the mic in children takes the send's place (composerPrimarySlot).
+  // BlueCode: with nothing to send, the mic holds the pill alone, in the send's place.
   const micHoldsSlot =
-    children != null &&
+    Boolean(speechAction) &&
     !hasSendableContent &&
     !showResume &&
     !isSendBusy &&
     !isRunning &&
     !isEditingQueuedMessage;
-  const primarySlot = micHoldsSlot ? (
-    <ComposerPrimarySlot value={submit}>{children}</ComposerPrimarySlot>
-  ) : (
-    <>
-      {children}
-      {submit}
-    </>
+  const submit = (
+    <ComposerJoinedActions
+      key="submit"
+      speechAction={speechAction}
+      notice={speechNotice}
+      fill={{ art: sendButtonArt }}
+    >
+      {micHoldsSlot ? null : (
+        <Tooltip>
+          <TooltipTrigger render={<span className="inline-flex" />}>{sendButton}</TooltipTrigger>
+          <TooltipPopup>{submitTooltip}</TooltipPopup>
+        </Tooltip>
+      )}
+    </ComposerJoinedActions>
   );
   if (compactTokens === null || hideCompactToggle) {
-    return withStopButton(primarySlot);
+    return withStopButton(
+      <>
+        {children}
+        {submit}
+      </>,
+    );
   }
 
   return withStopButton(
@@ -565,7 +643,8 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         </span>
         <span className="text-muted-foreground">{compactTokens}</span>
       </SharedTooltipTrigger>
-      {primarySlot}
+      {children}
+      {submit}
     </div>,
   );
 });

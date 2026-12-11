@@ -45,10 +45,7 @@ import {
 } from "../../components/chat/ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "../../components/chat/ComposerPendingUserInputPanel";
 import { ComposerPrimaryActions } from "../../components/chat/ComposerPrimaryActions";
-import {
-  ComposerSpeechButton,
-  ComposerSpeechRecordingPill,
-} from "../../components/chat/ComposerSpeechButton";
+import { ComposerSpeechControls } from "../../components/chat/ComposerSpeechButton";
 import {
   ComposerSurface,
   composerMainSurfaceClassName,
@@ -72,7 +69,6 @@ const THREAD_REF: ScopedThreadRef = {
 };
 const DRAFT = DraftId.make("harness");
 const noop = () => {};
-const RECORDING_STARTED_AT = Date.now() - 7_000;
 
 function paint() {
   applyThemePalette(THEME, MODE);
@@ -225,6 +221,21 @@ function Specimen(props: { title: string; children: ReactNode }) {
   );
 }
 
+/** The composer's mic as ChatComposer passes it: joined to the primary button. */
+function Mic(props: { phase: "idle" | "recording" }) {
+  return (
+    <ComposerSpeechControls
+      joined
+      floatingStatus
+      state={{ phase: props.phase, error: null, errorAction: null }}
+      onStart={noop}
+      onStop={noop}
+      onCancel={noop}
+      onSkipPostProcessing={noop}
+    />
+  );
+}
+
 function Footer(props: { modeOptions: RuntimeModeOption[]; state: "empty" | "text" | "running" }) {
   const [mode, setMode] = useState<RuntimeMode>("auto");
   return (
@@ -273,12 +284,8 @@ function Footer(props: { modeOptions: RuntimeModeOption[]; state: "empty" | "tex
           hasSendableContent={props.state === "text"}
           onPreviousPendingQuestion={noop}
           onInterrupt={noop}
-        >
-          <ComposerSpeechButton
-            state={{ phase: "idle", error: null, errorAction: null }}
-            onStart={noop}
-          />
-        </ComposerPrimaryActions>
+          speechAction={<Mic phase="idle" />}
+        />
       </div>
     </div>
   );
@@ -457,16 +464,6 @@ function Harness() {
                 data-chat-composer-footer="true"
                 className="flex min-w-0 flex-nowrap items-center justify-end gap-2 overflow-visible px-2 pb-2"
               >
-                <ComposerSpeechRecordingPill
-                  state={{ phase: "recording", error: null, errorAction: null }}
-                  progress={null}
-                  level={0.4}
-                  recordingStartedAt={RECORDING_STARTED_AT}
-                  onStart={noop}
-                  onStop={noop}
-                  onCancel={noop}
-                  onSkipPostProcessing={noop}
-                />
                 <ComposerPrimaryActions
                   compact={false}
                   canOperateThread
@@ -480,6 +477,7 @@ function Harness() {
                   hasSendableContent={false}
                   onPreviousPendingQuestion={noop}
                   onInterrupt={noop}
+                  speechAction={<Mic phase="recording" />}
                 />
               </div>
             }
