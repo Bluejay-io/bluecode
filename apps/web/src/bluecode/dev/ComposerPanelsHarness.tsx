@@ -221,11 +221,10 @@ function Specimen(props: { title: string; children: ReactNode }) {
   );
 }
 
-/** The composer's mic as ChatComposer passes it: joined to the primary button. */
+/** The composer's mic as ChatComposer passes it: a child of the primary actions. */
 function Mic(props: { phase: "idle" | "recording" }) {
   return (
     <ComposerSpeechControls
-      joined
       floatingStatus
       state={{ phase: props.phase, error: null, errorAction: null }}
       onStart={noop}
@@ -284,8 +283,9 @@ function Footer(props: { modeOptions: RuntimeModeOption[]; state: "empty" | "tex
           hasSendableContent={props.state === "text"}
           onPreviousPendingQuestion={noop}
           onInterrupt={noop}
-          speechAction={<Mic phase="idle" />}
-        />
+        >
+          <Mic phase="idle" />
+        </ComposerPrimaryActions>
       </div>
     </div>
   );
@@ -477,8 +477,9 @@ function Harness() {
                   hasSendableContent={false}
                   onPreviousPendingQuestion={noop}
                   onInterrupt={noop}
-                  speechAction={<Mic phase="recording" />}
-                />
+                >
+                  <Mic phase="recording" />
+                </ComposerPrimaryActions>
               </div>
             }
           />

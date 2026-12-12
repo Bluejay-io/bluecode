@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off globalTimers:off
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- standalone script with no Effect runtime: drives installed apps, prints progress, uses plain deadlines
 // Proves the update chain after a release: starts an installed older BlueCode, has it find,
 // download and install the new release through its own updater, and checks the app on disk
 // became that version. macOS only applies an update signed like the installed app, so this

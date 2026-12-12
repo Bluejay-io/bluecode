@@ -119,6 +119,8 @@ function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) 
           className="pointer-events-none size-3.5 shrink-0 text-icon-muted"
         />
         <ComboboxInput
+          // The wrapping label has no text, so without this the field has no accessible name.
+          aria-label={props.placeholder}
           {...props}
           className="flex w-full min-w-0 text-[0.8125rem] [&_input]:h-7 [&_input]:px-0 [&_input]:font-sans [&_input]:leading-7 [&_input]:placeholder:text-(--muted-foreground-3)"
           showTrigger={false}
@@ -210,6 +212,7 @@ function ComboboxItem({
         "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-sm px-2 py-1 text-base outline-none not-data-disabled:hover:bg-foreground/[0.09] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-selected:text-foreground data-highlighted:bg-foreground/[0.09] data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-foreground/[0.09] [&[data-highlighted][data-selected]]:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         selectedFill && hideIndicator && "data-selected:bg-foreground/[0.06]",
         className,
+        "forced-colors:data-highlighted:bg-[Highlight]! forced-colors:data-highlighted:text-[HighlightText]! forced-colors:data-highlighted:forced-color-adjust-none forced-colors:data-highlighted:[&_*]:text-[HighlightText]! forced-colors:data-highlighted:[&_*]:bg-transparent! forced-colors:data-highlighted:[&_*]:border-[ButtonText]!",
       )}
       data-slot="combobox-item"
       {...props}
