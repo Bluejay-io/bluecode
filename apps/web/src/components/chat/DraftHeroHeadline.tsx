@@ -277,6 +277,9 @@ function DraftHeroProjectPicker({
   readonly onStartWithoutProject: () => void;
 }) {
   const gt = useGT();
+  const triggerLabel = isScratchDraft
+    ? gt`No project`
+    : (resolvedProjectTitle ?? gt`Choose a project`);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [popupMounted, setPopupMounted] = useState(false);
   const hasPopupContent = pickerOpen || popupMounted;
@@ -406,8 +409,9 @@ function DraftHeroProjectPicker({
           render={
             <ComboboxTrigger
               render={<ComposerControl size="xs" />}
+              // A combobox is named only by attributes, never by the project name inside it.
+              aria-label={triggerLabel}
               data-draft-project-trigger=""
-              aria-label={gt`Project`}
               className="pointer-events-auto min-w-0 max-w-full active:scale-100"
             />
           }
@@ -417,9 +421,7 @@ function DraftHeroProjectPicker({
           ) : (
             <MessageSquareDashedIcon className="size-3.5 shrink-0" />
           )}
-          <ComposerContextLabel>
-            {isScratchDraft ? noProjectLabel : (resolvedProjectTitle ?? gt`Choose a project`)}
-          </ComposerContextLabel>
+          <ComposerContextLabel>{triggerLabel}</ComposerContextLabel>
         </TooltipTrigger>
         {resolvedProjectTitle && !isScratchDraft ? (
           <TooltipPopup side="top">{resolvedProjectTitle}</TooltipPopup>

@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect has no free-space query.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect has no free-space query.
 import * as NodeFSP from "node:fs/promises";
 
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
@@ -170,6 +170,7 @@ export type T3HomeImportError =
   | T3HomeImportDiskSpaceError
   | T3HomeImportStepError
   | ServerOwnership.OlderBootServiceError
+  | ServerOwnership.BootServiceUpdatingError
   | ServerOwnership.ServerOwnershipError;
 
 export type T3HomeImportPhase =

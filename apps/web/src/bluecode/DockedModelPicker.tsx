@@ -12,6 +12,7 @@ import {
 
 import { ProviderInstanceIcon } from "../components/chat/ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
+import { useOwnerWindow } from "../lib/ownerWindow";
 import { cn } from "../lib/utils";
 import { registerModelPickerContent } from "../modelPickerVisibility";
 
@@ -65,8 +66,9 @@ export function useDockedModelPanel(input: {
 
 /** The open panel counts as an open picker, so mod+digit stays out of thread jumps. */
 function ModelPickerPresence() {
+  const view = useOwnerWindow();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the panel's mount to global keydown handlers, as ModelPickerContent does
-  useLayoutEffect(() => registerModelPickerContent(), []);
+  useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   return null;
 }
 
