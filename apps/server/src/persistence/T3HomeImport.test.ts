@@ -35,8 +35,7 @@ import * as ProviderRuntimeRecovery from "../orchestration-v2/ProviderRuntimeRec
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { BUILD_MIGRATION_HEAD } from "./databaseMigrationHead.ts";
-import { runMigrations } from "./Migrations.ts";
+import { BUILD_MIGRATION_HEAD, runMigrations } from "./Migrations.ts";
 import * as SqlitePersistence from "./Sqlite.ts";
 import * as T3HomeImport from "./T3HomeImport.ts";
 

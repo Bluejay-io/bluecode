@@ -37,6 +37,7 @@ export function WorkLogBlock({
 }
 
 export function WorkLogList({ children }: { children: ReactNode }) {
+  // BlueCode: no ps-4 here; WorkLogBlock already indents an open group's rows.
   return (
     <GroupedRows value>
       <div className="flex min-w-0 flex-col">{children}</div>
@@ -181,7 +182,8 @@ export function WorkLogDetails({
         "cursor-auto",
         kind === "text"
           ? "ms-7 flex max-h-96 flex-col gap-3 overflow-auto px-0.5 py-1 select-text"
-          : kind === "panel"
+          : // BlueCode: ms-1, not ms-7.5: tool lines have no icon, so their text starts at the edge.
+            kind === "panel"
             ? "ms-1 mt-0.5 mb-1.5 pb-2"
             : kind === "compact-panel"
               ? "ms-1 my-0.5"
