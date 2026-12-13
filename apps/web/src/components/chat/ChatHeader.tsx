@@ -384,7 +384,7 @@ export const ChatHeader = memo(function ChatHeader({
                   onDoubleClick={canOperateThread ? handleTitleDoubleClick : undefined}
                 />
               }
-              label={activeThreadTitle}
+              label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
             >
               <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
             </SharedTooltipTrigger>
@@ -397,7 +397,7 @@ export const ChatHeader = memo(function ChatHeader({
                   dir={textDirection(activeThreadTitle)}
                 />
               }
-              label={activeThreadTitle}
+              label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
             >
               <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
             </SharedTooltipTrigger>

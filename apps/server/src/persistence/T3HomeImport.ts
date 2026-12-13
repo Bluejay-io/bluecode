@@ -31,13 +31,9 @@ import {
   stopPullRequestWatches,
   stopSettleScripts,
 } from "./copiedDatabaseScrub.ts";
-import {
-  BUILD_MIGRATION_HEAD,
-  databaseCompatibility,
-  type DatabaseCompatibility,
-  recordedMigrations,
-} from "./databaseMigrationHead.ts";
+import { recordedMigrations } from "./databaseMigrationHead.ts";
 import { snapshotDatabase } from "./initializeV2Database.ts";
+import { BUILD_MIGRATION_HEAD, checkMigrationHistory } from "./Migrations.ts";
 import * as SqlitePersistence from "./Sqlite.ts";
 import {
   encodeT3ImportMarker,
@@ -118,10 +114,10 @@ export class T3HomeImportSourceNewerError extends Schema.TaggedError<T3HomeImpor
 
 export class T3HomeImportSourceDivergentError extends Schema.TaggedError<T3HomeImportSourceDivergentError>()(
   "T3HomeImportSourceDivergentError",
-  { databasePath: Schema.String, skipped: Schema.Array(Schema.String) },
+  { databasePath: Schema.String, reason: Schema.String },
 ) {
   override get message(): string {
-    return `The T3 Code database at ${this.databasePath} has a migration history this build cannot continue: ${this.skipped.join(", ")}. Nothing was imported.`;
+    return `The T3 Code database at ${this.databasePath} has a migration history this build cannot continue. ${this.reason} Nothing was imported.`;
   }
 }
 
@@ -290,6 +286,32 @@ function formatBytes(bytes: number): string {
       : `${Math.ceil(bytes / 1024)} KiB`;
 }
 
+type DatabaseCompatibility =
+  | { readonly status: "compatible"; readonly head: number }
+  | { readonly status: "unreadable" }
+  | { readonly status: "newer"; readonly head: number; readonly newestMigration: string }
+  | { readonly status: "divergent"; readonly head: number; readonly reason: string };
+
+const readableMigrations = (databasePath: string) => {
+  const recorded = recordedMigrations(databasePath);
+  return recorded === null || "message" in recorded ? null : recorded;
+};
+
+/** Whether this build can run on the database, from its recorded history, read-only. */
+const databaseCompatibility = (databasePath: string): DatabaseCompatibility => {
+  const recorded = readableMigrations(databasePath);
+  if (recorded === null) return { status: "unreadable" };
+  const head = Math.max(0, ...recorded.map(({ id }) => id));
+  const newest = recorded.findLast(({ id }) => id > BUILD_MIGRATION_HEAD);
+  if (newest !== undefined) {
+    return { status: "newer", head, newestMigration: `${newest.id}_${newest.name}` };
+  }
+  const { reason } = checkMigrationHistory(recorded);
+  return reason === undefined
+    ? { status: "compatible", head }
+    : { status: "divergent", head, reason };
+};
+
 const compatibilityError = (compatibility: DatabaseCompatibility, databasePath: string) => {
   switch (compatibility.status) {
     case "unreadable":
@@ -297,10 +319,10 @@ const compatibilityError = (compatibility: DatabaseCompatibility, databasePath: 
     case "newer":
       return new T3HomeImportSourceNewerError({
         databasePath,
-        newestMigration: compatibility.unknown.at(-1) ?? "",
+        newestMigration: compatibility.newestMigration,
       });
     case "divergent":
-      return new T3HomeImportSourceDivergentError({ databasePath, skipped: compatibility.skipped });
+      return new T3HomeImportSourceDivergentError({ databasePath, reason: compatibility.reason });
     case "compatible":
       return undefined;
   }
@@ -798,7 +820,7 @@ const make = Effect.gen(function* () {
       if (snapshotBlocked !== undefined) return yield* snapshotBlocked;
       const sourceMigrationHead =
         snapshotCompatibility.status === "unreadable" ? 0 : snapshotCompatibility.head;
-      const recordedBefore = new Set((recordedMigrations(snapshotPath) ?? []).map(({ id }) => id));
+      const recordedBefore = new Set((readableMigrations(snapshotPath) ?? []).map(({ id }) => id));
 
       yield* report({ phase: "migrate", message: "Updating the copy to this version's schema" });
       const { scrub, counts } = yield* Effect.gen(function* () {
@@ -833,7 +855,7 @@ const make = Effect.gen(function* () {
         });
       }
       yield* fs.chmod(snapshotPath, 0o600).pipe(publishStep);
-      const executedMigrations = (recordedMigrations(snapshotPath) ?? [])
+      const executedMigrations = (readableMigrations(snapshotPath) ?? [])
         .filter(({ id }) => !recordedBefore.has(id))
         .map(({ id, name }) => `${id}_${name}`);
 
