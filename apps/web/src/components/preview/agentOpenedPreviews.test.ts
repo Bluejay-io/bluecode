@@ -25,7 +25,7 @@ import {
   resetPreviewStateForTests,
   setActivePreviewTab,
 } from "../../previewStateStore";
-import { useRightPanelStore } from "../../rightPanelStore";
+import { hostRightPanel, useRightPanelStore } from "../../rightPanelStore";
 import {
   applyDeviceSnapshot,
   dockFloatingPreviewInPanel,
@@ -319,6 +319,24 @@ describe("revealServerTabs", () => {
     );
     expect(floatingTabId()).toBeNull();
   });
+
+  // BlueCode: nothing floats and the host's panel cannot hold another thread's browser, so a
+  // hosted side chat's reveal leaves the host's chat and panel as they are (upstream floats it).
+  it("leaves the host alone when a side chat its panel hosts reveals a tab", () => {
+    setup();
+    const sideChatRef = scopeThreadRef(ref.environmentId, ThreadId.make("side-chat-1"));
+    const stopHosting = hostRightPanel(sideChatRef, ref);
+    try {
+      useRightPanelStore.getState().openThread(ref, sideChatRef.threadId);
+      setAgentBrowserScreenForTests(besideChat);
+      const before = useRightPanelStore.getState().byThreadKey[threadKey];
+      revealServerTabs(sideChatRef, [{ ...tab("tab_side", true), threadId: "side-chat-1" }]);
+      expect(useRightPanelStore.getState().byThreadKey[threadKey]).toBe(before);
+      expect(floatingTabId()).toBeNull();
+    } finally {
+      stopHosting();
+    }
+  });
 });
 
 describe("followPreviewSessions", () => {
@@ -371,6 +389,27 @@ describe("followPreviewSessions", () => {
     followPreviewSessions(ref, previewState([snapshot("tab_b")]));
     expect(browserTabs()).toEqual(["browser:tab_b"]);
     expect(miniPlayerSource()).toBeUndefined();
+  });
+
+  it("ends a side chat's float over its host chat when the side chat's tab closes", () => {
+    setup();
+    const sideChatRef = scopeThreadRef(ref.environmentId, ThreadId.make("side-chat-1"));
+    const stopHosting = hostRightPanel(sideChatRef, ref);
+    try {
+      usePreviewMiniPlayerStore.getState().open(ref, browserMiniPlayerSource("tab_own"));
+      followPreviewSessions(sideChatRef, previewState([]));
+      expect(miniPlayerSource()).toMatchObject({ tabId: "tab_own" });
+
+      usePreviewMiniPlayerStore
+        .getState()
+        .open(ref, browserMiniPlayerSource("tab_side", sideChatRef.threadId));
+      followPreviewSessions(sideChatRef, previewState([snapshot("tab_side")]));
+      expect(miniPlayerSource()).toMatchObject({ tabId: "tab_side" });
+      followPreviewSessions(sideChatRef, previewState([]));
+      expect(miniPlayerSource()).toBeUndefined();
+    } finally {
+      stopHosting();
+    }
   });
 
   it("opens the person's tab from the shortcut while an agent's hidden tab is active", () => {
