@@ -19,6 +19,7 @@ export type AgentState =
   | "waiting"
   | "approval"
   | "input"
+  | "action"
   | "request"
   | "limited"
   | "failed"
@@ -63,6 +64,9 @@ export const AGENT_STATE_LABELS = {
   waiting: msg("Waiting"),
   approval: msg("Pending Approval"),
   input: msg("Awaiting Input"),
+  action: msg({
+    context: "thread status: the agent waits until the user does something outside the thread",
+  })`Needs you`,
   request: msg("Guest Request"),
   limited: msg({ context: "thread status: usage limited" })`Limited`,
   failed: msg("Failed"),

@@ -27,21 +27,23 @@
 }
 
 [data-agent-state="starting"],
-[data-agent-state="working"] {
+[data-agent-state="working"],
+[data-agent-state="woke"] {
   --agent-tone: var(--info-foreground);
 }
 [data-agent-state="waiting"] {
   --agent-tone: var(--muted-foreground);
 }
 [data-agent-state="approval"],
-[data-agent-state="limited"],
-[data-agent-state="woke"] {
+[data-agent-state="limited"] {
   --agent-tone: var(--warning-foreground);
 }
-[data-agent-state="input"] {
+[data-agent-state="input"],
+[data-agent-state="action"] {
   --agent-tone: oklch(51.1% 0.262 276.966);
 }
-.dark [data-agent-state="input"] {
+.dark [data-agent-state="input"],
+.dark [data-agent-state="action"] {
   --agent-tone: oklch(78.5% 0.115 274.713);
 }
 [data-agent-state="request"] {

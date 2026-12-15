@@ -7,6 +7,7 @@ describe("agentStateOf", () => {
     ["preparing", false, false, "starting"],
     ["working", true, true, "working"],
     ["approval", true, false, "approval"],
+    ["action", false, false, "action"],
     ["failed", true, false, "failed"],
     ["ready", true, true, "woke"],
     ["ready", true, false, "unread"],
