@@ -127,6 +127,8 @@
         "src/themePalette.ts": ["exports"],
         // BlueCode: upstream's sidebar empty state reads draft labels; BlueCode's counts listed rows.
         "src/components/sidebar/SidebarDraftBlock.tsx": ["exports"],
+        // BlueCode: upstream's group heading draws TopStatusIcon; BlueCode's draws its own glyph.
+        "src/components/sidebar/SidebarThreadRow.tsx": ["exports"],
       },
     },
     "apps/docs": {

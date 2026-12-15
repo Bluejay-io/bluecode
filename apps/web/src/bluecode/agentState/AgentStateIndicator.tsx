@@ -5,6 +5,13 @@ import type { ReactNode } from "react";
 import { AGENT_STATE_LABELS, type AgentState } from "./agentState";
 import "./agent-state.css";
 
+const PERSON_GLYPH = (
+  <>
+    <circle cx="6" cy="4.8" r="1.05" />
+    <path d="M4 8.3a2.1 1.9 0 0 1 4 0" />
+  </>
+);
+
 // Cut out of a filled disc, in a 12-unit box centred on 6,6.
 const BADGE_GLYPHS: Partial<Record<AgentState, ReactNode>> = {
   approval: (
@@ -19,12 +26,9 @@ const BADGE_GLYPHS: Partial<Record<AgentState, ReactNode>> = {
       <circle cx="6" cy="8.3" r="0.55" data-dot />
     </>
   ),
-  request: (
-    <>
-      <circle cx="6" cy="4.8" r="1.05" />
-      <path d="M4 8.3a2.1 1.9 0 0 1 4 0" />
-    </>
-  ),
+  // Both wait on a person; the tone tells the user's own turn from a guest's request.
+  action: PERSON_GLYPH,
+  request: PERSON_GLYPH,
   limited: <path d="M5 4.3v3.4M7 4.3v3.4" />,
   failed: <path d="M4.5 4.5l3 3M7.5 4.5l-3 3" />,
   unread: <path d="M4.1 6.15l1.3 1.3 2.5-2.75" />,

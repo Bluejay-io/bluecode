@@ -11,6 +11,7 @@ const STATES = [
   "waiting",
   "approval",
   "input",
+  "action",
   "request",
   "limited",
   "failed",

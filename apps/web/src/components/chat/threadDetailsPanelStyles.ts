@@ -17,6 +17,8 @@ export const THREAD_DETAILS_PANEL_LABEL_CLASS =
 
 const THREAD_DETAILS_PANEL_CONTROL_CLASS = `h-7 min-w-0 rounded-md border-transparent ${THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS} text-[13px] font-normal text-foreground/80`;
 
+export const THREAD_DETAILS_PANEL_INLINE_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} border-0 px-2 ${THREAD_DETAILS_PANEL_RESTING_BUTTON_SURFACE_CLASS}`;
+
 export const THREAD_DETAILS_PANEL_ROW_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} w-full justify-start ${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS}`;
 
 export const THREAD_DETAILS_PANEL_SELECT_ROW_CLASS = `${THREAD_DETAILS_PANEL_CONTROL_CLASS} w-full justify-start ${THREAD_DETAILS_PANEL_SPLIT_BUTTON_SURFACE_CLASS} gap-0 px-0 [&_[data-slot=select-icon]]:-me-px [&_[data-slot=select-icon]]:flex [&_[data-slot=select-icon]]:h-full [&_[data-slot=select-icon]]:w-7 [&_[data-slot=select-icon]]:shrink-0 [&_[data-slot=select-icon]]:items-center [&_[data-slot=select-icon]]:justify-center [&_[data-slot=select-icon]>svg]:me-0 [&_[data-slot=select-icon]>svg]:size-3.5 [&_[data-slot=select-icon]>svg]:text-(--muted-foreground-3) [&_[data-slot=select-icon]>svg]:opacity-100`;
@@ -43,3 +45,10 @@ export const THREAD_DETAILS_PANEL_SPLIT_SECONDARY_CLASS = `${THREAD_DETAILS_PANE
 // BlueCode: a resting hairline marks the split until a segment's own fill edges it.
 export const THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS =
   "h-4 w-px shrink-0 bg-(--border-1) group-has-[[data-details-part]:is(:hover,:active,[aria-haspopup][aria-expanded=true]):not(:disabled,[aria-disabled=true])]/details-split:bg-transparent";
+
+export const BACKGROUND_WORK_TOOLTIP = {
+  side: "top",
+  align: "center",
+  sideOffset: 4,
+  collisionAvoidance: { align: "shift", fallbackAxisSide: "none" },
+} as const;

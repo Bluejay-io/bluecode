@@ -2,6 +2,7 @@ import { type FocusEvent, useRef } from "react";
 
 import { useComposerHandleContext } from "../../composerHandleContext";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 
 const COMPOSER_FLOATING_LAYER_SELECTOR = [
   '[data-composer-drawer-layer="true"]',
@@ -22,6 +23,7 @@ if (typeof window !== "undefined") {
 export function useComposerMenuProps() {
   const composerRef = useComposerHandleContext();
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
+  const ownerDocument = useOwnerWindow().document;
   // The control a keyboard user opened the menu from; undefined until focus first enters it.
   const openerRef = useRef<HTMLElement | null | undefined>(undefined);
 
@@ -44,8 +46,11 @@ export function useComposerMenuProps() {
             if (lastKey === "Escape" && opener?.isConnected) {
               return opener;
             }
-            const activeElement = document.activeElement;
-            if (activeElement !== document.body && !isInsideComposerFloatingLayer(activeElement)) {
+            const activeElement = ownerDocument.activeElement;
+            if (
+              activeElement !== ownerDocument.body &&
+              !isInsideComposerFloatingLayer(activeElement)
+            ) {
               return false;
             }
             composerRef.current?.focusAtEnd();
@@ -93,7 +98,7 @@ export function focusRequestedPermission(open: boolean, trigger: HTMLElement | n
 /** Focuses the checked permission in the menu this trigger opened. */
 function focusCheckedPermission(trigger: HTMLElement | null): void {
   const popupId = trigger?.getAttribute("aria-controls");
-  const popup = popupId ? document.getElementById(popupId) : null;
+  const popup = trigger && popupId ? trigger.ownerDocument.getElementById(popupId) : null;
   popup
     ?.querySelector<HTMLElement>("[data-composer-permissions] [aria-checked='true']")
     ?.focus({ preventScroll: true });

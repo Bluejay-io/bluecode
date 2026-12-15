@@ -78,6 +78,13 @@ const STATES: ReadonlyArray<{
     current: <MessageCircleQuestionIcon className="size-3" />,
   },
   {
+    state: "action",
+    label: "Needs you",
+    meaning: "Waiting until you do something outside the thread",
+    tone: "text-indigo-600 dark:text-indigo-300",
+    current: <UserRoundIcon className="size-3" />,
+  },
+  {
     state: "request",
     label: "Request",
     meaning: "A guest is waiting on you",
@@ -109,7 +116,7 @@ const STATES: ReadonlyArray<{
     state: "woke",
     label: "Woke",
     meaning: "Back from snooze",
-    tone: "text-warning-foreground",
+    tone: "text-info-foreground",
     current: <AlarmClockIcon className="size-3" />,
   },
 ];
