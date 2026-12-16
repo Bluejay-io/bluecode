@@ -119,6 +119,7 @@ describe("DesktopPreReadyPlatform", () => {
               DesktopConfig.layerTest({
                 XDG_DATA_HOME: "/xdg",
                 APPIMAGE: "/Applications/current.AppImage",
+                BLUECODE_HOME: " /home/alice/.t3-desktop ",
               }),
             ),
           ),
@@ -127,6 +128,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "io.bluejay.BlueCode.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/io.bluejay.BlueCode/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
+        assert.include(identity.handler ?? "", "BLUECODE_HOME='/home/alice/.t3-desktop'");
         assert.include(identity.desktopEntry ?? "", "Name=BlueCode");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/bluecode;");
         assert.include(
