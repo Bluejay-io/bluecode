@@ -4,8 +4,15 @@ import * as Path from "effect/Path";
 
 // BlueCode: its own profile, never a T3 Code one, so the two apps can run side by side.
 export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPath")(
-  function* (input: { readonly appDataDirectory: string; readonly isDevelopment: boolean }) {
+  function* (input: {
+    readonly appDataDirectory: string;
+    readonly userDataDirectoryOverride?: string | undefined;
+    readonly isDevelopment: boolean;
+  }) {
     const path = yield* Path.Path;
+    if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
+      return path.resolve(input.userDataDirectoryOverride);
+    }
     return path.join(input.appDataDirectory, input.isDevelopment ? "bluecode-dev" : "bluecode");
   },
 );

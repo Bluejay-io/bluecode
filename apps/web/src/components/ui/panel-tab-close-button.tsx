@@ -27,6 +27,7 @@ export function PanelTabCloseButton({
         large ? "size-4.5" : "size-4",
       )}
       aria-label={label}
+      onPointerDown={(event) => event.stopPropagation()}
       onClick={onClick}
     >
       <span

@@ -75,7 +75,7 @@ export function ThreadRelationshipIcon({
     : undefined;
   const showInstanceBadge = entry !== undefined && shouldShowInstanceBadge(entry, providerEntries);
   return (
-    <span className="relative inline-flex size-3.5 shrink-0 items-center justify-center">
+    <span className="relative inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center">
       {driver ? (
         <ProviderInstanceIcon
           driverKind={driver}
@@ -95,7 +95,7 @@ export function ThreadRelationshipIcon({
         // BlueCode: styling hook for bluecode/thread-details.css.
         data-details-status-dot
         className={cn(
-          "absolute -right-1 size-2 rounded-full border-2 border-card",
+          "absolute left-3 size-2 rounded-full border-2 border-card",
           anyInstanceBadge ? "-top-1" : "-bottom-1",
           status === "running" ||
             status === "in_progress" ||

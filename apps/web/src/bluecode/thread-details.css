@@ -107,6 +107,8 @@
     height: 0.4375rem;
     border-width: 1.5px;
     border-color: var(--popover);
+    /* Upstream anchors the dot at left-3 for 16px icons; this keeps it 4px past a 14px one. */
+    left: 0.6875rem;
   }
   /* Diff counts in the Changes row, their colors mixed toward muted. */
   & [data-details-diff="addition"] {
