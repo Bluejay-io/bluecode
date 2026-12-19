@@ -1,12 +1,13 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { ThreadId, type PreviewSessionSnapshot } from "@t3tools/contracts";
+import { ThreadId, type PreviewSessionSnapshot, type ScopedThreadRef } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
+import { useThreadPreviewState } from "~/previewStateStore";
 import { useRightPanelStore } from "~/rightPanelStore";
 
-import type { AgentDriving } from "./agentBrowserActivity";
+import { useAgentDriving, type AgentDriving } from "./agentBrowserActivity";
 import { AgentDrivingBadge, AgentOrbit } from "./AgentDrivingBadge";
 import { siteName } from "./siteName";
 
@@ -63,4 +64,20 @@ export function AgentTabChip(props: {
       <TooltipPopup side="bottom">{hint}</TooltipPopup>
     </Tooltip>
   );
+}
+
+/**
+ * The chat header's chip. It reads the thread's browser tabs itself, so the chat view does not
+ * re-render each time one of them changes.
+ */
+export function ThreadAgentTabChip(props: {
+  readonly threadRef: ScopedThreadRef | null;
+  readonly noDrag: boolean;
+}) {
+  const { sessions } = useThreadPreviewState(props.threadRef);
+  const driving = useAgentDriving(props.threadRef?.environmentId ?? null, sessions);
+  const session = driving ? sessions[driving.tabId] : undefined;
+  return driving && session ? (
+    <AgentTabChip session={session} driving={driving} noDrag={props.noDrag} />
+  ) : null;
 }

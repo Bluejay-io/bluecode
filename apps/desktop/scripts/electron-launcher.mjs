@@ -19,7 +19,7 @@ const APP_BUNDLE_ID = isDevelopment
   : "io.bluejay.bluecode";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["bluecode-dev"] : ["bluecode"];
 // BlueCode: bumped so dev runtimes built with T3 Code's identity are rebuilt.
-const LAUNCHER_VERSION = 21;
+const LAUNCHER_VERSION = 23;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
   "assets",

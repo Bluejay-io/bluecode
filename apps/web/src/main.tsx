@@ -18,7 +18,7 @@ import "./bluecode/timeline-accents.css";
 import "./bluecode/model-card.css";
 import "./bluecode/terminal.css";
 
-import { trackKeyboardLayout } from "./keyboardLayout";
+import { trackKeyboardLayout } from "@t3tools/shared/keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
