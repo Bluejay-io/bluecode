@@ -8,11 +8,12 @@ import {
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import { isHomeDraftOpen } from "../../homeDraft";
 import { shortcutLabelForCommand } from "../../keybindings";
 import {
   navigateHistory,
@@ -193,12 +194,19 @@ export function EnvironmentPill({ label }: { label: string }) {
 /** BlueCode: the moon mark, and the environment pill when that mode is on, as in Capy's sidebar. */
 function SidebarBrand() {
   const gt = useGT();
+  const router = useRouter();
   const pillLabel = useEnvironmentPillLabel();
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Link
         aria-label={gt`T3 Code home`}
         className="flex size-7 shrink-0 items-center justify-center rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset"
+        onClick={(event) => {
+          // Modified clicks open another tab or window.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          // Home would replace itself with this same draft, leaving a duplicate Back stop.
+          if (isHomeDraftOpen(router)) event.preventDefault();
+        }}
         to="/"
       >
         <BlueCodeMoonMark className="size-7" label={null} />

@@ -20,7 +20,7 @@ import {
   ListTreeIcon,
   MonitorIcon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 
 import { ContextUsageRing } from "../ContextUsageRing";
@@ -366,6 +366,7 @@ function Composer(props: {
 function Harness() {
   const modeOptions = resolveRuntimeModeOptions(MODES, undefined) as RuntimeModeOption[];
   const [menuAnchor, setMenuAnchor] = useState<HTMLDivElement | null>(null);
+  const composerFormRef = useRef<HTMLFormElement>(null);
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto flex max-w-(--chat-content-max-width) flex-col gap-10 px-4 py-8 [--chat-content-max-width:46rem]">
@@ -430,6 +431,7 @@ function Harness() {
                 <ComposerCommandMenuLayer anchor={menuAnchor}>
                   <ComposerCommandMenu
                     listId="harness-commands"
+                    composerFormRef={composerFormRef}
                     items={COMMAND_ITEMS}
                     resolvedTheme={MODE}
                     isLoading={false}
@@ -437,6 +439,7 @@ function Harness() {
                     activeItemId="slash-model"
                     onHighlightedItemChange={noop}
                     onSelect={noop}
+                    onDismiss={noop}
                   />
                 </ComposerCommandMenuLayer>
               ) : null
