@@ -3,7 +3,13 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { focusTerminalOnNavigation } from "./terminalFocus";
 
-export function revealThreadTerminal(threadRef: ScopedThreadRef, terminalId: string) {
+/** `sheetLayout`: whether the window that shows the thread draws its panel as a sheet. */
+export function revealThreadTerminal(
+  threadRef: ScopedThreadRef,
+  terminalId: string,
+  // BlueCode: unused; the terminal opens in the panel, so no panel can cover it.
+  _options?: { readonly sheetLayout: boolean },
+) {
   const panels = useRightPanelStore.getState();
   const surface = selectThreadRightPanelState(panels.byThreadKey, threadRef).surfaces.find(
     (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),

@@ -33,6 +33,7 @@ import {
   useRightPanelStore,
   withPullRequestUrlHost,
 } from "../../rightPanelStore";
+import { closeRightPanel } from "../../lib/closeRightPanel";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { isPanelShown, type PanelState, togglePanel } from "~/bluecode/panelView";
 import { readThreadPreviewState, setActivePreviewTab } from "../../previewStateStore";
@@ -99,6 +100,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   const {
     activeThreadRef,
     activeProject,
+    activeRightPanelSurface,
     serverSettings,
     pullRequestPanelTarget,
     threadPanelPresentation,
@@ -214,11 +216,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   };
   const keepFileSurfaceStable = useStableCallback(keepFileSurface);
   const closePreviewPanel = () => {
-    if (activeThreadRef) {
-      // BlueCode: closing the panel just closes it; its browser or device never floats.
-      useRightPanelStore.getState().setMaximized(activeThreadRef, false);
-      useRightPanelStore.getState().close(activeThreadRef);
-    }
+    if (activeThreadRef) closeRightPanel(activeThreadRef, activeRightPanelSurface);
   };
   const closePreviewPanelStable = useStableCallback(closePreviewPanel);
   const togglePreviewPanel = () => {
