@@ -450,6 +450,8 @@ describe("DirectEndpoints over T3 Connect", () => {
             ),
             Layer.succeed(HostProcess.Platform, "darwin"),
             Layer.succeed(HostProcess.NetworkInterfaces, () => INTERFACES),
+            // BlueCode: the real probe finds a cloud on a hosted CI runner and drops the LAN address.
+            Layer.succeed(DirectEndpoints.CloudMetadataProbe, Effect.succeed(false)),
             FileSystem.layerNoop({}),
             layerTailscaleUp,
             Layer.succeed(
